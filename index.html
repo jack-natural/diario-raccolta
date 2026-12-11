@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.5</title>
+  <title>Diario Raccolta Vegetali — Beta v0.6</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --primary-dark: #1b4332;
       --accent: #d88c28;
       --danger: #b5382a;
+      --danger-bg: #fdecea;
       --warn-bg: #fff6e5;
       --warn-border: #e0a94d;
       --ok-bg: #e7f5ee;
@@ -32,69 +33,87 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
-      padding-bottom: 56px;
+      padding-bottom: 48px;
     }
 
-    header {
+    /* TOP BAR NON FISSA */
+    .topbar {
       background: var(--primary-dark);
       color: #fff;
-      padding: 14px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+      padding: 12px 16px;
     }
 
-    .header-inner {
+    .topbar-inner {
       max-width: 1080px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
     .brand h1 {
       margin: 0;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
+      line-height: 1.2;
     }
 
     .brand small {
+      display: block;
       color: #c8e6d5;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
-    .user-bar {
-      display: flex;
+    .hamburger-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
       align-items: center;
+      gap: 6px;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* NAVIGAZIONE DESKTOP + DRAWER MOBILE */
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+
+    nav.main-nav {
+      display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      background: rgba(255,255,255,0.12);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-
-    nav {
-      max-width: 1080px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
     }
 
     .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--ink);
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
-      white-space: nowrap;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tab-btn.active {
@@ -103,9 +122,37 @@
       border-color: var(--primary);
     }
 
+    @media (max-width: 780px) {
+      .hamburger-btn {
+        display: inline-flex;
+      }
+
+      nav.main-nav {
+        display: none;
+        flex-direction: column;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px;
+        box-shadow: var(--shadow);
+      }
+
+      nav.main-nav.open {
+        display: flex;
+      }
+
+      .tab-btn {
+        width: 100%;
+        border-radius: 8px;
+        justify-content: flex-start;
+        padding: 11px 14px;
+        font-size: 0.94rem;
+      }
+    }
+
     main {
       max-width: 1080px;
-      margin: 16px auto;
+      margin: 14px auto;
       padding: 0 16px;
     }
 
@@ -114,8 +161,73 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
+    }
+
+    /* GRIGLIA HOME CON ICONE */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .home-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .home-tile:hover {
+      background: #fbfdfb;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .tile-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .tile-icon.warn {
+      background: var(--warn-bg);
+      color: #8a5300;
+    }
+
+    .tile-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .tile-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      font-weight: 400;
     }
 
     .card {
@@ -207,6 +319,12 @@
       border: 1px solid var(--warn-border);
     }
 
+    .badge.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f1b8b2;
+    }
+
     .badge.admin {
       background: #e5ecff;
       color: #1f3b8c;
@@ -221,6 +339,11 @@
       border-radius: 8px;
       font-size: 0.86rem;
       margin: 10px 0;
+    }
+
+    .notice.urgent {
+      background: var(--danger-bg);
+      border-left-color: var(--danger);
     }
 
     .inherited-box {
@@ -317,7 +440,7 @@
 
     .auth-box {
       max-width: 440px;
-      margin: 48px auto;
+      margin: 36px auto;
       padding: 0 14px;
     }
 
@@ -341,20 +464,20 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.5 Cloud</span></h1>
-        <small>Database condiviso, modifica schede, foto multiple, GPS e lavorazioni</small>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <span style="font-size:1.45rem;">🌿</span>
+        <div>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.6</span></h1>
+          <small>Quaderno di campo, schede botaniche e lavorazioni</small>
+        </div>
       </div>
-      <div class="user-bar" id="userBar" style="display:none;">
-        <span id="operatorBadge"></span>
-        <button class="secondary small" onclick="refreshAllData()">Aggiorna</button>
-        <button class="secondary small" onclick="exportBackupJSON()">Backup JSON</button>
-        <button class="secondary small" onclick="logout()">Esci</button>
-      </div>
+      <button type="button" class="hamburger-btn" id="hamburgerBtn" style="display:none;" onclick="toggleMobileMenu()" aria-label="Apri menu">
+        ☰ Menu
+      </button>
     </div>
-  </header>
+  </div>
 
   <!-- SCHERMATA LOGIN -->
   <div id="authScreen" class="auth-box">
@@ -389,18 +512,92 @@
 
   <!-- APPLICAZIONE PRINCIPALE -->
   <div id="appShell" style="display:none;">
-    <nav>
-      <button class="tab-btn active" data-tab="radar" onclick="switchTab('radar')">In stagione & Qui</button>
-      <button class="tab-btn" data-tab="nuova" onclick="switchTab('nuova')">+ Nuova Raccolta</button>
-      <button class="tab-btn" data-tab="lavorazioni" onclick="switchTab('lavorazioni')">Lavorazioni in corso</button>
-      <button class="tab-btn" data-tab="piante" onclick="switchTab('piante')">Piante & Sotto-schede</button>
-      <button class="tab-btn" data-tab="storico" onclick="switchTab('storico')">Feed & Storico</button>
-      <button class="tab-btn" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">Gestione Operatori</button>
-    </nav>
+    <div class="nav-wrap">
+      <nav class="main-nav" id="mainNav">
+        <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
+        <button class="tab-btn" data-tab="nuova" onclick="switchTab('nuova')">🧺 + Nuova Raccolta</button>
+        <button class="tab-btn" data-tab="lavorazioni" onclick="switchTab('lavorazioni')">⏳ Lavorazioni</button>
+        <button class="tab-btn" data-tab="radar" onclick="switchTab('radar')">🧭 In stagione & Qui</button>
+        <button class="tab-btn" data-tab="piante" onclick="switchTab('piante')">🌱 Piante & Prodotti</button>
+        <button class="tab-btn" data-tab="storico" onclick="switchTab('storico')">📜 Feed & Storico</button>
+        <button class="tab-btn" data-tab="profilo" onclick="switchTab('profilo')">👤 Utente</button>
+        <button class="tab-btn" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">🔐 Operatori</button>
+      </nav>
+    </div>
 
     <main>
+      <!-- TAB 0: HOME PAGE CON ICONE E REPORT LAVORAZIONI -->
+      <section id="panel-home" class="panel active">
+        <div class="card">
+          <div class="compact-header">
+            <div>
+              <h2 style="margin-bottom:2px;">⏳ Stato lavorazioni & scadenze</h2>
+              <div class="muted">Controllo immediato delle preparazioni in corso o pronte da verificare.</div>
+            </div>
+            <button type="button" class="secondary small" onclick="switchTab('lavorazioni')">Vai a tutte le lavorazioni</button>
+          </div>
+          <div id="homeWorksReport" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="home-grid">
+          <button type="button" class="home-tile" onclick="switchTab('nuova')">
+            <div class="tile-top">
+              <span class="tile-icon">🧺</span>
+              <span class="badge">Campo</span>
+            </div>
+            <div class="tile-title">+ Nuova Raccolta</div>
+            <div class="tile-desc">Registra piante raccolte, quantità, luogo GPS e avvia eventuali lavorazioni.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('lavorazioni')">
+            <div class="tile-top">
+              <span class="tile-icon warn">⚗️</span>
+              <span class="badge warn" id="homeActiveWorksCount">0 attive</span>
+            </div>
+            <div class="tile-title">Lavorazioni in corso</div>
+            <div class="tile-desc">Controlla timer, macerazioni, essiccazioni e promemoria Google Calendar.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('radar')">
+            <div class="tile-top">
+              <span class="tile-icon">🧭</span>
+              <span class="badge" id="homeMonthBadge">Mese</span>
+            </div>
+            <div class="tile-title">In stagione & Qui</div>
+            <div class="tile-desc">Cosa raccogliere adesso, cosa preparare per il mese prossimo e radar GPS.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('piante')">
+            <div class="tile-top">
+              <span class="tile-icon">🌱</span>
+              <span class="badge" id="homePlantsCount">0 piante</span>
+            </div>
+            <div class="tile-title">Piante & Sotto-schede</div>
+            <div class="tile-desc">Archivio botanico, parti utilizzabili, foto, attrezzi e controindicazioni.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('storico')">
+            <div class="tile-top">
+              <span class="tile-icon">📜</span>
+              <span class="badge" id="homeHarvestsCount">0 raccolte</span>
+            </div>
+            <div class="tile-title">Feed & Storico</div>
+            <div class="tile-desc">Diario cronologico delle raccolte e confronto tra gli anni passati.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('profilo')">
+            <div class="tile-top">
+              <span class="tile-icon">👤</span>
+              <span class="badge" id="homeUserRoleBadge">Operatore</span>
+            </div>
+            <div class="tile-title">Utente & Strumenti</div>
+            <div class="tile-desc">Profilo attivo, aggiornamento manuale dati, esportazione backup JSON ed uscita.</div>
+          </button>
+        </div>
+      </section>
+
       <!-- TAB 1: IN STAGIONE & QUI -->
-      <section id="panel-radar" class="panel active">
+      <section id="panel-radar" class="panel">
         <div class="grid-2">
           <div class="card">
             <h2>Cosa raccogliere in questo periodo</h2>
@@ -759,7 +956,21 @@
         </div>
       </section>
 
-      <!-- TAB 6: GESTIONE OPERATORI (SOLO SUPER ADMIN) -->
+      <!-- TAB 6: PAGINA DEDICATA UTENTE & STRUMENTI -->
+      <section id="panel-profilo" class="panel">
+        <div class="card">
+          <h2>👤 Profilo Operatore & Utilità</h2>
+          <div id="profileDetailsBox" class="inherited-box"></div>
+          <div class="actions" style="margin-top:14px;">
+            <button type="button" onclick="refreshAllData(); showToast('Dati aggiornati dal cloud')">🔄 Aggiorna dati dal cloud</button>
+            <button type="button" class="secondary" onclick="exportBackupJSON()">💾 Scarica Backup JSON</button>
+            <button type="button" class="secondary" id="profileAdminJumpBtn" style="display:none;" onclick="switchTab('admin')">🔐 Gestione Operatori</button>
+            <button type="button" class="danger" onclick="logout()">🚪 Esci dall'account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: GESTIONE OPERATORI (SOLO SUPER ADMIN) -->
       <section id="panel-admin" class="panel">
         <div class="card">
           <h2>Gestione Operatori Autorizzati (Super Admin)</h2>
@@ -833,6 +1044,16 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function toggleMobileMenu() {
+      const nav = document.getElementById("mainNav");
+      nav.classList.toggle("open");
+    }
+
+    function closeMobileMenu() {
+      const nav = document.getElementById("mainNav");
+      if (nav) nav.classList.remove("open");
     }
 
     function parsePhotoList(rawValue, fallbackSingleUrl) {
@@ -1047,7 +1268,7 @@
         document.getElementById("authScreen").style.display = "block";
         document.getElementById("unauthorizedScreen").style.display = "none";
         document.getElementById("appShell").style.display = "none";
-        document.getElementById("userBar").style.display = "none";
+        document.getElementById("hamburgerBtn").style.display = "none";
         return;
       }
 
@@ -1062,7 +1283,7 @@
         document.getElementById("authScreen").style.display = "none";
         document.getElementById("unauthorizedScreen").style.display = "block";
         document.getElementById("appShell").style.display = "none";
-        document.getElementById("userBar").style.display = "none";
+        document.getElementById("hamburgerBtn").style.display = "none";
         document.getElementById("unauthEmail").textContent = email;
         return;
       }
@@ -1071,17 +1292,18 @@
       document.getElementById("authScreen").style.display = "none";
       document.getElementById("unauthorizedScreen").style.display = "none";
       document.getElementById("appShell").style.display = "block";
-      document.getElementById("userBar").style.display = "flex";
+      document.getElementById("hamburgerBtn").style.display = "";
 
       const isAdmin = opRow.role === "super_admin";
-      document.getElementById("operatorBadge").innerHTML =
-        `Operatore: <strong>${escapeHtml(opRow.display_name)}</strong> ${isAdmin ? '<span class="badge admin">Super Admin</span>' : ""}`;
-      document.getElementById("adminTabBtn").style.display = isAdmin ? "inline-block" : "none";
+      document.getElementById("adminTabBtn").style.display = isAdmin ? "" : "none";
+      document.getElementById("profileAdminJumpBtn").style.display = isAdmin ? "inline-block" : "none";
 
+      renderProfile();
       await refreshAllData();
     }
 
     async function logout() {
+      closeMobileMenu();
       await sb.auth.signOut();
       currentSession = null;
       currentOperator = null;
@@ -1127,9 +1349,11 @@
     }
 
     function switchTab(tabName) {
+      closeMobileMenu();
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.getElementById("panel-" + tabName).classList.add("active");
+      const target = document.getElementById("panel-" + tabName);
+      if (target) target.classList.add("active");
     }
 
     function openPlantForm(plantToEdit = null) {
@@ -1269,7 +1493,7 @@
       if (!prods.length) {
         prodSel.innerHTML = `<option value="">-- Nessuna sotto-scheda --</option>`;
         document.getElementById("inheritedProductInfo").innerHTML =
-          `<span class="muted">Questa pianta non ha ancora sotto-schede prodotto. Puoi comunque registrare la raccolta o aggiungerne una nella scheda <strong>Piante & Sotto-schede</strong>.</span>`;
+          `<span class="muted">Questa pianta non ha ancora sotto-schede prodotto. Puoi comunque registrare la raccolta o aggiungerne una nella scheda <strong>Piante & Prodotti</strong>.</span>`;
         return;
       }
 
@@ -1667,6 +1891,91 @@
       await refreshAllData();
     }
 
+    // --- RENDER HOME REPORT & TILE COUNTERS ---
+    function renderHome() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      document.getElementById("homeMonthBadge").textContent = MONTH_NAMES[m - 1];
+      document.getElementById("homePlantsCount").textContent = `${state.plants.length} ${state.plants.length === 1 ? "pianta" : "piante"}`;
+      document.getElementById("homeHarvestsCount").textContent = `${state.harvests.length} ${state.harvests.length === 1 ? "raccolta" : "raccolte"}`;
+
+      if (currentOperator) {
+        document.getElementById("homeUserRoleBadge").textContent =
+          currentOperator.role === "super_admin" ? "Super Admin" : currentOperator.display_name;
+      }
+
+      const activeWorks = state.works.filter(w => w.status === "In corso").map(w => {
+        const endDate = addDays(w.start_date, w.days);
+        return { ...w, endDate, rem: daysRemaining(endDate) };
+      }).sort((a, b) => a.rem - b.rem);
+
+      document.getElementById("homeActiveWorksCount").textContent = `${activeWorks.length} ${activeWorks.length === 1 ? "attiva" : "attive"}`;
+
+      const reportBox = document.getElementById("homeWorksReport");
+      if (!activeWorks.length) {
+        reportBox.innerHTML = `<p class="muted" style="margin:0;">Nessuna lavorazione attiva al momento. Quando avvii una macerazione o essiccazione, comparirà qui con il conto alla rovescia.</p>`;
+        return;
+      }
+
+      const overdue = activeWorks.filter(w => w.rem <= 0);
+      const dueSoon = activeWorks.filter(w => w.rem > 0 && w.rem <= 2);
+      const regular = activeWorks.filter(w => w.rem > 2);
+
+      let html = "";
+
+      if (overdue.length) {
+        html += `<div class="notice urgent"><strong>⚠️ Scadute / Pronte da controllare (${overdue.length}):</strong>`;
+        html += overdue.map(w => {
+          const plant = getPlantById(w.plant_id);
+          const label = `${plant.common_name}${w.product_label ? " (" + w.product_label + ")" : ""}`;
+          const delayTxt = w.rem === 0 ? "scade oggi" : `scaduta da ${Math.abs(w.rem)} gg`;
+          return `
+            <div style="margin-top:6px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+              <span>• <strong>${escapeHtml(label)}</strong> — ${escapeHtml(w.work_type)} (${delayTxt}, fine ${w.endDate})</span>
+              <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}', '${w.status}')">Segna completata</button>
+            </div>
+          `;
+        }).join("");
+        html += `</div>`;
+      }
+
+      if (dueSoon.length) {
+        html += `<div class="notice"><strong>⏰ In scadenza a breve (${dueSoon.length}):</strong>`;
+        html += dueSoon.map(w => {
+          const plant = getPlantById(w.plant_id);
+          const label = `${plant.common_name}${w.product_label ? " (" + w.product_label + ")" : ""}`;
+          return `<div style="margin-top:4px;">• <strong>${escapeHtml(label)}</strong> — ${escapeHtml(w.work_type)} (mancano <strong>${w.rem} gg</strong>, fine ${w.endDate})</div>`;
+        }).join("");
+        html += `</div>`;
+      }
+
+      if (regular.length) {
+        html += `<div class="muted" style="margin-top:6px;">Altre lavorazioni in corso (${regular.length}): ` +
+          regular.slice(0, 4).map(w => {
+            const plant = getPlantById(w.plant_id);
+            return `<strong>${escapeHtml(plant.common_name)}</strong> (${escapeHtml(w.work_type)}, -${w.rem} gg)`;
+          }).join(" • ") +
+          (regular.length > 4 ? ` e altre ${regular.length - 4}...` : "") +
+          `</div>`;
+      }
+
+      reportBox.innerHTML = html;
+    }
+
+    function renderProfile() {
+      const box = document.getElementById("profileDetailsBox");
+      if (!box || !currentOperator) return;
+      const isAdmin = currentOperator.role === "super_admin";
+      box.innerHTML = `
+        <div style="font-size:1rem; margin-bottom:4px;">
+          Operatore: <strong>${escapeHtml(currentOperator.display_name)}</strong>
+          ${isAdmin ? '<span class="badge admin">Super Admin</span>' : '<span class="badge">Operatore</span>'}
+        </div>
+        <div class="muted">Email collegata: <strong>${escapeHtml(currentOperator.email)}</strong></div>
+        <div class="muted">Stato account: <strong>${currentOperator.active ? "Attivo" : "Sospeso"}</strong></div>
+      `;
+    }
+
     function renderRadar() {
       const now = new Date();
       const m = now.getMonth() + 1;
@@ -1767,8 +2076,10 @@
         const statusBadge = w.status === "Completata"
           ? `<span class="badge">Completata</span>`
           : rem <= 0
-            ? `<span class="badge warn">Pronta / Verifica (${endDate})</span>`
-            : `<span class="badge">In corso — fine ${endDate} (${rem} gg)</span>`;
+            ? `<span class="badge danger">Pronta / Verifica (${endDate})</span>`
+            : rem <= 2
+              ? `<span class="badge warn">In scadenza — fine ${endDate} (${rem} gg)</span>`
+              : `<span class="badge">In corso — fine ${endDate} (${rem} gg)</span>`;
 
         return `
           <div class="item-row">
@@ -1955,6 +2266,7 @@
 
     function renderAll() {
       populatePlantSelects();
+      renderHome();
       renderRadar();
       renderWorks();
       renderPlants();
