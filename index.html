@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.3</title>
+  <title>Diario Raccolta Vegetali — Beta v0.4</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -232,6 +232,27 @@
       font-size: 0.88rem;
     }
 
+    .toolbar-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      flex: 1 1 240px;
+    }
+
+    .drawer-box {
+      background: var(--sub-bg);
+      border: 1px solid #c5d5c6;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
     .sub-products-wrap {
       margin-top: 10px;
       padding-left: 12px;
@@ -254,12 +275,27 @@
 
     .item-row:first-child { border-top: none; padding-top: 0; }
 
-    .plant-photo {
-      width: 100%;
-      max-height: 180px;
+    .compact-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-thumb {
+      width: 96px;
+      height: 74px;
       object-fit: cover;
       border-radius: 8px;
-      margin-bottom: 10px;
+      border: 1px solid var(--border);
       background: #eef2ee;
     }
 
@@ -300,8 +336,8 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.3 Cloud</span></h1>
-        <small>Database condiviso, sotto-schede prodotto, GPS, lavorazioni e controllo accessi</small>
+        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.4 Cloud</span></h1>
+        <small>Database condiviso, sotto-schede prodotto, foto multiple, GPS e lavorazioni</small>
       </div>
       <div class="user-bar" id="userBar" style="display:none;">
         <span id="operatorBadge"></span>
@@ -548,10 +584,32 @@
 
       <!-- TAB 4: PIANTE & SOTTO-SCHEDE PRODOTTO -->
       <section id="panel-piante" class="panel">
-        <div class="grid-2">
-          <div class="card">
-            <h2>1. Nuova Scheda Madre Pianta</h2>
-            <p class="muted">Crea prima la pianta (es. <em>Biancospino</em>), poi aggiungi le sue sotto-schede prodotto (<em>Bacche, Foglie, Fiori, Corteccia</em>).</p>
+        <div class="card">
+          <div class="toolbar-box">
+            <div>
+              <h2 style="margin-bottom:2px;">Piante & Sotto-schede (<span id="plantCount">0</span> piante)</h2>
+              <div class="muted">Lista essenziale con ricerca rapida e moduli apribili solo quando servono.</div>
+            </div>
+            <div class="actions" style="margin-top:0;">
+              <button type="button" onclick="openPlantForm()">+ Nuova Scheda Madre Pianta</button>
+              <button type="button" class="secondary" onclick="openProductForm()">+ Aggiungi Sotto-scheda Prodotto</button>
+              <button type="button" class="secondary small" onclick="seedBiancospinoExample()">+ Esempio Biancospino</button>
+            </div>
+          </div>
+
+          <div class="toolbar-box">
+            <div class="search-wrap">
+              <input type="search" id="plantSearch" oninput="renderPlants()" placeholder="Cerca per nome comune, nome scientifico, parte o mese (es. biancospino, bacche, ott)..." />
+            </div>
+            <button type="button" class="secondary small" onclick="toggleAllPlantsExpand()">Espandi / Chiudi tutte</button>
+          </div>
+
+          <!-- MODULO A COMPARSA: NUOVA SCHEDA MADRE PIANTA -->
+          <div id="plantFormDrawer" class="drawer-box" style="display:none;">
+            <div class="compact-header">
+              <h3>Nuova Scheda Madre Pianta</h3>
+              <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
+            </div>
             <form onsubmit="addPlant(event)">
               <div class="row">
                 <div>
@@ -562,31 +620,40 @@
                   <label>Nome scientifico</label>
                   <input type="text" id="pScientific" placeholder="es. Crataegus monogyna" />
                 </div>
-              </div>
-              <div class="row">
                 <div>
                   <label>Famiglia botanica</label>
                   <input type="text" id="pFamily" placeholder="es. Rosaceae" />
                 </div>
+              </div>
+
+              <div class="row">
                 <div>
-                  <label>URL foto generale (opzionale)</label>
-                  <input type="url" id="pPhoto" placeholder="https://..." />
+                  <label>Carica fino a 3 foto della pianta (dal dispositivo)</label>
+                  <input type="file" id="pPhotoFiles" accept="image/*" multiple />
+                </div>
+                <div>
+                  <label>Oppure link foto aggiuntivo (opzionale)</label>
+                  <input type="url" id="pPhotoUrl" placeholder="https://..." />
                 </div>
               </div>
+
               <label>Descrizione generale e habitat</label>
-              <textarea id="pDesc" placeholder="es. Arbusto spinoso di siepi e margini boschivi, foglie lobate, fiori bianchi primaverili e bacche rosse autunnali."></textarea>
+              <textarea id="pDesc" placeholder="es. Arbusto spinoso di siepi e margini boschivi..."></textarea>
               <label>Avvertenze generali sulla specie</label>
-              <input type="text" id="pGeneralNotes" placeholder="es. Distinguere con sicurezza dai sosia; consultare un medico in caso di terapie cardiache." />
+              <input type="text" id="pGeneralNotes" placeholder="es. Distinguere con sicurezza dai sosia..." />
               <div class="actions">
-                <button type="submit">Crea Scheda Pianta</button>
-                <button type="button" class="secondary" onclick="seedBiancospinoExample()">+ Carica esempio Biancospino (4 prodotti)</button>
+                <button type="submit" id="savePlantBtn">Salva Scheda Pianta</button>
+                <button type="button" class="secondary" onclick="closeDrawers()">Annulla</button>
               </div>
             </form>
           </div>
 
-          <div class="card">
-            <h2>2. Aggiungi Sotto-scheda Prodotto a una Pianta</h2>
-            <p class="muted">Ogni parte della pianta ha periodi, attrezzi, consigli, ricette e controindicazioni dedicati.</p>
+          <!-- MODULO A COMPARSA: NUOVA SOTTO-SCHEDA PRODOTTO -->
+          <div id="productFormDrawer" class="drawer-box" style="display:none;">
+            <div class="compact-header">
+              <h3>Aggiungi Sotto-scheda Prodotto a una Pianta</h3>
+              <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
+            </div>
             <form onsubmit="addPlantProduct(event)">
               <div class="row">
                 <div>
@@ -607,6 +674,10 @@
                 <div>
                   <label>Utilizzo tipico</label>
                   <input type="text" id="ppUsage" placeholder="es. Composta / Tisana / Tintura" />
+                </div>
+                <div>
+                  <label>Carica fino a 3 foto del prodotto (dal dispositivo)</label>
+                  <input type="file" id="ppPhotoFiles" accept="image/*" multiple />
                 </div>
               </div>
 
@@ -638,26 +709,25 @@
               <div class="row">
                 <div>
                   <label>Benefici e proprietà</label>
-                  <textarea id="ppBenefits" placeholder="es. Tradizionalmente impiegato per infusi e preparazioni erboristiche"></textarea>
+                  <textarea id="ppBenefits" placeholder="es. Tradizionalmente impiegato per infusi..."></textarea>
                 </div>
                 <div>
                   <label>Controindicazioni specifiche</label>
-                  <textarea id="ppContra" placeholder="es. Evitare i semi interni nelle preparazioni; cautela con farmaci cardiovascolari"></textarea>
+                  <textarea id="ppContra" placeholder="es. Evitare i semi interni nelle preparazioni..."></textarea>
                 </div>
               </div>
 
               <label>Ricette e note di trasformazione</label>
-              <textarea id="ppRecipes" placeholder="es. Essiccazione lenta a max 40°C o preparazione di composta passando al setaccio per eliminare i semi."></textarea>
+              <textarea id="ppRecipes" placeholder="es. Essiccazione lenta a max 40°C o composta passata al setaccio."></textarea>
 
               <div class="actions">
-                <button type="submit">Salva Sotto-scheda Prodotto</button>
+                <button type="submit" id="saveProductBtn">Salva Sotto-scheda Prodotto</button>
+                <button type="button" class="secondary" onclick="closeDrawers()">Annulla</button>
               </div>
             </form>
           </div>
-        </div>
 
-        <div class="card">
-          <h2>Archivio Piante & Sotto-schede (<span id="plantCount">0</span> piante)</h2>
+          <!-- ELENCO SEMPLIFICATO PIANTE -->
           <div id="plantsList"></div>
         </div>
       </section>
@@ -717,12 +787,15 @@
   <script>
     const SUPABASE_URL = "https://ptzrwuqqnvkubqdklvhn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_FNQRdyGMpnsDLo1S3svpAg_SCf25hyy";
+    const PHOTO_BUCKET = "plant-photos";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const MONTH_NAMES = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
 
     let currentSession = null;
     let currentOperator = null;
+    let expandedPlants = {};
+    let expandAllState = false;
     let state = {
       plants: [],
       products: [],
@@ -744,6 +817,90 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function parsePhotoList(rawValue, fallbackSingleUrl) {
+      const list = [];
+      if (Array.isArray(rawValue)) {
+        rawValue.forEach(u => { if (typeof u === "string" && u.trim()) list.push(u.trim()); });
+      } else if (typeof rawValue === "string" && rawValue.trim()) {
+        const trimmed = rawValue.trim();
+        if (trimmed.startsWith("[")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(u => { if (typeof u === "string" && u.trim()) list.push(u.trim()); });
+            }
+          } catch (_) {
+            list.push(trimmed);
+          }
+        } else {
+          trimmed.split(/[\n,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
+        }
+      }
+      if (fallbackSingleUrl && typeof fallbackSingleUrl === "string" && fallbackSingleUrl.trim()) {
+        if (!list.includes(fallbackSingleUrl.trim())) list.unshift(fallbackSingleUrl.trim());
+      }
+      return [...new Set(list)].slice(0, 3);
+    }
+
+    function compressImageToJpegBlob(file, maxSide = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("Impossibile comprimere l'immagine"));
+          }, "image/jpeg", quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("File immagine non valido"));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function uploadPhotos(fileList, folderPrefix, extraUrl) {
+      const urls = [];
+      if (extraUrl && extraUrl.trim()) {
+        urls.push(extraUrl.trim());
+      }
+      const files = Array.from(fileList || []).slice(0, 3);
+      for (let i = 0; i < files.length; i++) {
+        if (urls.length >= 3) break;
+        const compressed = await compressImageToJpegBlob(files[i]);
+        const fileName = `${folderPrefix}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error: upErr } = await sb.storage
+          .from(PHOTO_BUCKET)
+          .upload(fileName, compressed, { contentType: "image/jpeg", upsert: false });
+        if (upErr) {
+          throw new Error(`Caricamento foto non riuscito (verifica bucket "${PHOTO_BUCKET}"): ${upErr.message}`);
+        }
+        const { data: pubData } = sb.storage.from(PHOTO_BUCKET).getPublicUrl(fileName);
+        if (pubData && pubData.publicUrl) {
+          urls.push(pubData.publicUrl);
+        }
+      }
+      return urls.slice(0, 3);
     }
 
     function addDays(dateStr, days) {
@@ -929,6 +1086,39 @@
       document.getElementById("panel-" + tabName).classList.add("active");
     }
 
+    function openPlantForm() {
+      document.getElementById("productFormDrawer").style.display = "none";
+      document.getElementById("plantFormDrawer").style.display = "block";
+      document.getElementById("pCommon").focus();
+    }
+
+    function openProductForm(preselectedPlantId) {
+      populatePlantSelects();
+      if (preselectedPlantId) {
+        document.getElementById("ppPlantId").value = preselectedPlantId;
+      }
+      document.getElementById("plantFormDrawer").style.display = "none";
+      document.getElementById("productFormDrawer").style.display = "block";
+      document.getElementById("ppName").focus();
+    }
+
+    function closeDrawers() {
+      document.getElementById("plantFormDrawer").style.display = "none";
+      document.getElementById("productFormDrawer").style.display = "none";
+    }
+
+    function togglePlantExpand(plantId) {
+      expandedPlants[plantId] = !expandedPlants[plantId];
+      renderPlants();
+    }
+
+    function toggleAllPlantsExpand() {
+      expandAllState = !expandAllState;
+      expandedPlants = {};
+      state.plants.forEach(p => { expandedPlants[p.id] = expandAllState; });
+      renderPlants();
+    }
+
     function toggleHarvestWorkBox() {
       const checked = document.getElementById("hStartWork").checked;
       document.getElementById("harvestWorkBox").style.display = checked ? "block" : "none";
@@ -1039,25 +1229,41 @@
 
     async function addPlant(e) {
       e.preventDefault();
-      const payload = {
-        common_name: document.getElementById("pCommon").value.trim(),
-        scientific_name: document.getElementById("pScientific").value.trim() || null,
-        family: document.getElementById("pFamily").value.trim() || null,
-        photo_url: document.getElementById("pPhoto").value.trim() || null,
-        description: document.getElementById("pDesc").value.trim() || null,
-        general_notes: document.getElementById("pGeneralNotes").value.trim() || null,
-        created_by: currentOperator.display_name,
-        updated_by: currentOperator.display_name
-      };
+      const btn = document.getElementById("savePlantBtn");
+      btn.disabled = true;
+      try {
+        const extraUrl = document.getElementById("pPhotoUrl").value.trim();
+        const files = document.getElementById("pPhotoFiles").files;
+        const photos = await uploadPhotos(files, "plants", extraUrl);
 
-      const { error } = await sb.from("plants").insert(payload);
-      if (error) {
-        showToast("Errore salvataggio pianta: " + error.message);
-        return;
+        const payload = {
+          common_name: document.getElementById("pCommon").value.trim(),
+          scientific_name: document.getElementById("pScientific").value.trim() || null,
+          family: document.getElementById("pFamily").value.trim() || null,
+          photo_url: photos[0] || null,
+          photos_json: photos.length ? JSON.stringify(photos) : null,
+          description: document.getElementById("pDesc").value.trim() || null,
+          general_notes: document.getElementById("pGeneralNotes").value.trim() || null,
+          created_by: currentOperator.display_name,
+          updated_by: currentOperator.display_name
+        };
+
+        let { error } = await sb.from("plants").insert(payload);
+        if (error && error.message && error.message.toLowerCase().includes("photos_json")) {
+          delete payload.photos_json;
+          ({ error } = await sb.from("plants").insert(payload));
+        }
+        if (error) throw new Error("Errore salvataggio pianta: " + error.message);
+
+        e.target.reset();
+        closeDrawers();
+        await refreshAllData();
+        showToast("Scheda pianta creata");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
       }
-      e.target.reset();
-      await refreshAllData();
-      showToast("Scheda pianta creata");
     }
 
     async function addPlantProduct(e) {
@@ -1067,36 +1273,52 @@
         showToast("Seleziona prima una pianta madre");
         return;
       }
-      const months = document.getElementById("ppMonths").value
-        .split(",")
-        .map(s => parseInt(s.trim(), 10))
-        .filter(n => n >= 1 && n <= 12);
+      const btn = document.getElementById("saveProductBtn");
+      btn.disabled = true;
+      try {
+        const files = document.getElementById("ppPhotoFiles").files;
+        const photos = await uploadPhotos(files, `products/${plantId}`, "");
 
-      const workDaysRaw = document.getElementById("ppWorkDays").value;
+        const months = document.getElementById("ppMonths").value
+          .split(",")
+          .map(s => parseInt(s.trim(), 10))
+          .filter(n => n >= 1 && n <= 12);
 
-      const payload = {
-        plant_id: plantId,
-        product_name: document.getElementById("ppName").value.trim(),
-        months,
-        default_usage: document.getElementById("ppUsage").value.trim() || null,
-        tools: document.getElementById("ppTools").value.trim() || null,
-        tips: document.getElementById("ppTips").value.trim() || null,
-        default_work_type: document.getElementById("ppWorkType").value || null,
-        default_work_days: workDaysRaw ? parseInt(workDaysRaw, 10) : null,
-        benefits: document.getElementById("ppBenefits").value.trim() || null,
-        contraindications: document.getElementById("ppContra").value.trim() || null,
-        recipes: document.getElementById("ppRecipes").value.trim() || null,
-        updated_by: currentOperator.display_name
-      };
+        const workDaysRaw = document.getElementById("ppWorkDays").value;
 
-      const { error } = await sb.from("plant_products").insert(payload);
-      if (error) {
-        showToast("Errore salvataggio sotto-scheda: " + error.message);
-        return;
+        const payload = {
+          plant_id: plantId,
+          product_name: document.getElementById("ppName").value.trim(),
+          months,
+          default_usage: document.getElementById("ppUsage").value.trim() || null,
+          tools: document.getElementById("ppTools").value.trim() || null,
+          tips: document.getElementById("ppTips").value.trim() || null,
+          default_work_type: document.getElementById("ppWorkType").value || null,
+          default_work_days: workDaysRaw ? parseInt(workDaysRaw, 10) : null,
+          benefits: document.getElementById("ppBenefits").value.trim() || null,
+          contraindications: document.getElementById("ppContra").value.trim() || null,
+          recipes: document.getElementById("ppRecipes").value.trim() || null,
+          photos_json: photos.length ? JSON.stringify(photos) : null,
+          updated_by: currentOperator.display_name
+        };
+
+        let { error } = await sb.from("plant_products").insert(payload);
+        if (error && error.message && error.message.toLowerCase().includes("photos_json")) {
+          delete payload.photos_json;
+          ({ error } = await sb.from("plant_products").insert(payload));
+        }
+        if (error) throw new Error("Errore salvataggio sotto-scheda: " + error.message);
+
+        e.target.reset();
+        expandedPlants[plantId] = true;
+        closeDrawers();
+        await refreshAllData();
+        showToast("Sotto-scheda prodotto aggiunta");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
       }
-      e.target.reset();
-      await refreshAllData();
-      showToast("Sotto-scheda prodotto aggiunta");
     }
 
     async function seedBiancospinoExample() {
@@ -1428,48 +1650,88 @@
     function renderPlants() {
       document.getElementById("plantCount").textContent = state.plants.length;
       const el = document.getElementById("plantsList");
+      const q = (document.getElementById("plantSearch")?.value || "").trim().toLowerCase();
 
       if (!state.plants.length) {
-        el.innerHTML = `<p class="muted">Nessuna scheda pianta ancora presente. Crea la prima oppure clicca su <strong>+ Carica esempio Biancospino</strong>.</p>`;
+        el.innerHTML = `<p class="muted">Nessuna scheda pianta presente. Usa <strong>+ Nuova Scheda Madre Pianta</strong> oppure <strong>+ Esempio Biancospino</strong>.</p>`;
         return;
       }
 
-      el.innerHTML = state.plants.map(p => {
+      const filteredPlants = state.plants.filter(p => {
+        if (!q) return true;
+        const subProds = getProductsForPlant(p.id);
+        const subText = subProds.map(sp => {
+          const mNames = (sp.months || []).map(m => MONTH_NAMES[m - 1]).join(" ");
+          return `${sp.product_name || ""} ${sp.default_usage || ""} ${sp.tools || ""} ${mNames}`;
+        }).join(" ");
+        const hay = `${p.common_name || ""} ${p.scientific_name || ""} ${p.family || ""} ${p.description || ""} ${subText}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filteredPlants.length) {
+        el.innerHTML = `<p class="muted">Nessuna pianta o sotto-scheda corrisponde a "<strong>${escapeHtml(q)}</strong>".</p>`;
+        return;
+      }
+
+      el.innerHTML = filteredPlants.map(p => {
         const subProds = getProductsForPlant(p.id);
         const historyCount = state.harvests.filter(h => h.plant_id === p.id).length;
+        const plantPhotos = parsePhotoList(p.photos_json, p.photo_url);
+        const allMonths = [...new Set(subProds.flatMap(sp => sp.months || []))].sort((a, b) => a - b);
+        const monthsSummary = allMonths.length ? allMonths.map(m => MONTH_NAMES[m - 1]).join(", ") : "Mesi n.d.";
+        const isOpen = Boolean(expandedPlants[p.id] || q);
 
-        const subHtml = subProds.length
-          ? `<div class="sub-products-wrap">
-              ${subProds.map(sp => {
-                const mTxt = (sp.months && sp.months.length)
-                  ? sp.months.map(m => MONTH_NAMES[m - 1]).join(", ")
-                  : "—";
-                return `
-                  <div class="sub-product-card">
-                    <div><strong>Sotto-scheda: ${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
-                    <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
-                    ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
-                    ${sp.benefits ? `<div class="muted"><strong>Benefici:</strong> ${escapeHtml(sp.benefits)}</div>` : ""}
-                    ${sp.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(sp.contraindications)}</div>` : ""}
-                    ${sp.recipes ? `<div class="muted"><strong>Ricette/Lavorazione:</strong> ${escapeHtml(sp.recipes)}</div>` : ""}
-                  </div>
-                `;
-              }).join("")}
-            </div>`
-          : `<p class="muted" style="margin:6px 0;">Nessuna sotto-scheda prodotto ancora collegata.</p>`;
+        const plantThumbsHtml = plantPhotos.length
+          ? `<div class="photo-strip">${plantPhotos.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="${escapeHtml(p.common_name)}" class="photo-thumb" /></a>`).join("")}</div>`
+          : "";
+
+        const detailsHtml = isOpen ? `
+          <div style="margin-top:10px;">
+            ${p.description ? `<div style="margin-bottom:6px;">${escapeHtml(p.description)}</div>` : ""}
+            ${p.general_notes ? `<div class="muted"><em>Nota specie:</em> ${escapeHtml(p.general_notes)}</div>` : ""}
+            ${plantThumbsHtml}
+            ${subProds.length ? `
+              <div class="sub-products-wrap">
+                ${subProds.map(sp => {
+                  const mTxt = (sp.months && sp.months.length) ? sp.months.map(m => MONTH_NAMES[m - 1]).join(", ") : "—";
+                  const spPhotos = parsePhotoList(sp.photos_json, "");
+                  const spThumbs = spPhotos.length
+                    ? `<div class="photo-strip">${spPhotos.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="${escapeHtml(sp.product_name)}" class="photo-thumb" /></a>`).join("")}</div>`
+                    : "";
+                  return `
+                    <div class="sub-product-card">
+                      <div><strong>${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
+                      <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
+                      ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
+                      ${sp.benefits ? `<div class="muted"><strong>Benefici:</strong> ${escapeHtml(sp.benefits)}</div>` : ""}
+                      ${sp.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(sp.contraindications)}</div>` : ""}
+                      ${sp.recipes ? `<div class="muted"><strong>Ricette/Lavorazione:</strong> ${escapeHtml(sp.recipes)}</div>` : ""}
+                      ${spThumbs}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<p class="muted" style="margin:6px 0;">Nessuna sotto-scheda prodotto ancora collegata.</p>`}
+            <div class="muted" style="margin-top:8px;">Raccolte registrate: <strong>${historyCount}</strong> • Inserita da: ${escapeHtml(p.updated_by || "")}</div>
+          </div>
+        ` : "";
 
         return `
           <div class="item-row">
-            ${p.photo_url ? `<img src="${escapeHtml(p.photo_url)}" alt="${escapeHtml(p.common_name)}" class="plant-photo" />` : ""}
-            <div>
-              <strong style="font-size:1.05rem;">${escapeHtml(p.common_name)}</strong>
-              ${p.scientific_name ? `<em>(${escapeHtml(p.scientific_name)})</em>` : ""}
-              ${p.family ? `<span class="muted">• ${escapeHtml(p.family)}</span>` : ""}
+            <div class="compact-header">
+              <div>
+                <strong style="font-size:1.03rem;">${escapeHtml(p.common_name)}</strong>
+                ${p.scientific_name ? `<em>(${escapeHtml(p.scientific_name)})</em>` : ""}
+                <span class="badge">${subProds.length} ${subProds.length === 1 ? "sotto-scheda" : "sotto-schede"}</span>
+                <span class="badge">${monthsSummary}</span>
+                ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
+              </div>
+              <div class="actions" style="margin-top:0;">
+                <button type="button" class="secondary small" onclick="openProductForm('${p.id}')">+ Sotto-scheda</button>
+                <button type="button" class="secondary small" onclick="togglePlantExpand('${p.id}')">${isOpen ? "Nascondi dettagli" : "Dettagli"}</button>
+              </div>
             </div>
-            ${p.description ? `<div style="margin-top:4px;">${escapeHtml(p.description)}</div>` : ""}
-            ${p.general_notes ? `<div class="muted"><em>Nota specie:</em> ${escapeHtml(p.general_notes)}</div>` : ""}
-            ${subHtml}
-            <div class="muted" style="margin-top:8px;">Raccolte registrate: <strong>${historyCount}</strong> • Inserita da: ${escapeHtml(p.updated_by || "")}</div>
+            ${detailsHtml}
           </div>
         `;
       }).join("");
