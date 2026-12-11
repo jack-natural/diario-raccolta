@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.4</title>
+  <title>Diario Raccolta Vegetali — Beta v0.5</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -288,6 +288,14 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+      align-items: center;
+    }
+
+    .photo-thumb-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
     }
 
     .photo-thumb {
@@ -336,8 +344,8 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.4 Cloud</span></h1>
-        <small>Database condiviso, sotto-schede prodotto, foto multiple, GPS e lavorazioni</small>
+        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.5 Cloud</span></h1>
+        <small>Database condiviso, modifica schede, foto multiple, GPS e lavorazioni</small>
       </div>
       <div class="user-bar" id="userBar" style="display:none;">
         <span id="operatorBadge"></span>
@@ -588,7 +596,7 @@
           <div class="toolbar-box">
             <div>
               <h2 style="margin-bottom:2px;">Piante & Sotto-schede (<span id="plantCount">0</span> piante)</h2>
-              <div class="muted">Lista essenziale con ricerca rapida e moduli apribili solo quando servono.</div>
+              <div class="muted">Lista essenziale con ricerca rapida, modifica schede e fino a 3 foto per pianta o prodotto.</div>
             </div>
             <div class="actions" style="margin-top:0;">
               <button type="button" onclick="openPlantForm()">+ Nuova Scheda Madre Pianta</button>
@@ -604,13 +612,14 @@
             <button type="button" class="secondary small" onclick="toggleAllPlantsExpand()">Espandi / Chiudi tutte</button>
           </div>
 
-          <!-- MODULO A COMPARSA: NUOVA SCHEDA MADRE PIANTA -->
+          <!-- MODULO A COMPARSA: NUOVA / MODIFICA SCHEDA MADRE PIANTA -->
           <div id="plantFormDrawer" class="drawer-box" style="display:none;">
             <div class="compact-header">
-              <h3>Nuova Scheda Madre Pianta</h3>
+              <h3 id="plantFormTitle">Nuova Scheda Madre Pianta</h3>
               <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
             </div>
-            <form onsubmit="addPlant(event)">
+            <form onsubmit="savePlantForm(event)">
+              <input type="hidden" id="pEditId" value="" />
               <div class="row">
                 <div>
                   <label>Nome comune *</label>
@@ -626,13 +635,15 @@
                 </div>
               </div>
 
+              <div id="pExistingPhotosBox" style="margin-top:8px;"></div>
+
               <div class="row">
                 <div>
-                  <label>Carica fino a 3 foto della pianta (dal dispositivo)</label>
+                  <label>Carica foto dal dispositivo (max 3 totali)</label>
                   <input type="file" id="pPhotoFiles" accept="image/*" multiple />
                 </div>
                 <div>
-                  <label>Oppure link foto aggiuntivo (opzionale)</label>
+                  <label>Oppure aggiungi link foto (opzionale)</label>
                   <input type="url" id="pPhotoUrl" placeholder="https://..." />
                 </div>
               </div>
@@ -648,13 +659,14 @@
             </form>
           </div>
 
-          <!-- MODULO A COMPARSA: NUOVA SOTTO-SCHEDA PRODOTTO -->
+          <!-- MODULO A COMPARSA: NUOVA / MODIFICA SOTTO-SCHEDA PRODOTTO -->
           <div id="productFormDrawer" class="drawer-box" style="display:none;">
             <div class="compact-header">
-              <h3>Aggiungi Sotto-scheda Prodotto a una Pianta</h3>
+              <h3 id="productFormTitle">Aggiungi Sotto-scheda Prodotto a una Pianta</h3>
               <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
             </div>
-            <form onsubmit="addPlantProduct(event)">
+            <form onsubmit="saveProductForm(event)">
+              <input type="hidden" id="ppEditId" value="" />
               <div class="row">
                 <div>
                   <label>Pianta madre *</label>
@@ -666,6 +678,8 @@
                 </div>
               </div>
 
+              <div id="ppExistingPhotosBox" style="margin-top:8px;"></div>
+
               <div class="row">
                 <div>
                   <label>Mesi raccolta (numeri 1-12 separati da virgola)</label>
@@ -676,7 +690,7 @@
                   <input type="text" id="ppUsage" placeholder="es. Composta / Tisana / Tintura" />
                 </div>
                 <div>
-                  <label>Carica fino a 3 foto del prodotto (dal dispositivo)</label>
+                  <label>Carica foto prodotto (max 3 totali)</label>
                   <input type="file" id="ppPhotoFiles" accept="image/*" multiple />
                 </div>
               </div>
@@ -796,6 +810,8 @@
     let currentOperator = null;
     let expandedPlants = {};
     let expandAllState = false;
+    let draftPlantPhotos = [];
+    let draftProductPhotos = [];
     let state = {
       plants: [],
       products: [],
@@ -844,6 +860,36 @@
       return [...new Set(list)].slice(0, 3);
     }
 
+    function renderDraftPhotos(targetBoxId, photosArray, removeFnName) {
+      const box = document.getElementById(targetBoxId);
+      if (!box) return;
+      if (!photosArray.length) {
+        box.innerHTML = `<div class="muted">Nessuna foto allegata al momento (massimo 3).</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="muted">Foto attuali (${photosArray.length}/3):</div>
+        <div class="photo-strip">
+          ${photosArray.map((u, idx) => `
+            <div class="photo-thumb-box">
+              <img src="${escapeHtml(u)}" alt="Foto ${idx + 1}" class="photo-thumb" />
+              <button type="button" class="danger small" onclick="${removeFnName}(${idx})">Rimuovi</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function removeDraftPlantPhoto(idx) {
+      draftPlantPhotos.splice(idx, 1);
+      renderDraftPhotos("pExistingPhotosBox", draftPlantPhotos, "removeDraftPlantPhoto");
+    }
+
+    function removeDraftProductPhoto(idx) {
+      draftProductPhotos.splice(idx, 1);
+      renderDraftPhotos("ppExistingPhotosBox", draftProductPhotos, "removeDraftProductPhoto");
+    }
+
     function compressImageToJpegBlob(file, maxSide = 1280, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -879,12 +925,12 @@
       });
     }
 
-    async function uploadPhotos(fileList, folderPrefix, extraUrl) {
-      const urls = [];
-      if (extraUrl && extraUrl.trim()) {
+    async function uploadPhotos(fileList, folderPrefix, extraUrl, existingUrls = []) {
+      const urls = [...existingUrls].slice(0, 3);
+      if (extraUrl && extraUrl.trim() && urls.length < 3 && !urls.includes(extraUrl.trim())) {
         urls.push(extraUrl.trim());
       }
-      const files = Array.from(fileList || []).slice(0, 3);
+      const files = Array.from(fileList || []);
       for (let i = 0; i < files.length; i++) {
         if (urls.length >= 3) break;
         const compressed = await compressImageToJpegBlob(files[i]);
@@ -896,7 +942,7 @@
           throw new Error(`Caricamento foto non riuscito (verifica bucket "${PHOTO_BUCKET}"): ${upErr.message}`);
         }
         const { data: pubData } = sb.storage.from(PHOTO_BUCKET).getPublicUrl(fileName);
-        if (pubData && pubData.publicUrl) {
+        if (pubData && pubData.publicUrl && !urls.includes(pubData.publicUrl)) {
           urls.push(pubData.publicUrl);
         }
       }
@@ -1086,25 +1132,100 @@
       document.getElementById("panel-" + tabName).classList.add("active");
     }
 
-    function openPlantForm() {
+    function openPlantForm(plantToEdit = null) {
       document.getElementById("productFormDrawer").style.display = "none";
       document.getElementById("plantFormDrawer").style.display = "block";
+      document.getElementById("pPhotoFiles").value = "";
+      document.getElementById("pPhotoUrl").value = "";
+
+      if (plantToEdit) {
+        document.getElementById("plantFormTitle").textContent = `Modifica Scheda Pianta — ${plantToEdit.common_name}`;
+        document.getElementById("savePlantBtn").textContent = "Salva modifiche pianta";
+        document.getElementById("pEditId").value = plantToEdit.id;
+        document.getElementById("pCommon").value = plantToEdit.common_name || "";
+        document.getElementById("pScientific").value = plantToEdit.scientific_name || "";
+        document.getElementById("pFamily").value = plantToEdit.family || "";
+        document.getElementById("pDesc").value = plantToEdit.description || "";
+        document.getElementById("pGeneralNotes").value = plantToEdit.general_notes || "";
+        draftPlantPhotos = parsePhotoList(plantToEdit.photos_json, plantToEdit.photo_url);
+      } else {
+        document.getElementById("plantFormTitle").textContent = "Nuova Scheda Madre Pianta";
+        document.getElementById("savePlantBtn").textContent = "Salva Scheda Pianta";
+        document.getElementById("pEditId").value = "";
+        document.getElementById("pCommon").value = "";
+        document.getElementById("pScientific").value = "";
+        document.getElementById("pFamily").value = "";
+        document.getElementById("pDesc").value = "";
+        document.getElementById("pGeneralNotes").value = "";
+        draftPlantPhotos = [];
+      }
+
+      renderDraftPhotos("pExistingPhotosBox", draftPlantPhotos, "removeDraftPlantPhoto");
       document.getElementById("pCommon").focus();
     }
 
-    function openProductForm(preselectedPlantId) {
+    function openEditPlant(plantId) {
+      const plant = state.plants.find(p => p.id === plantId);
+      if (plant) openPlantForm(plant);
+    }
+
+    function openProductForm(preselectedPlantId = "", productToEdit = null) {
       populatePlantSelects();
-      if (preselectedPlantId) {
-        document.getElementById("ppPlantId").value = preselectedPlantId;
-      }
       document.getElementById("plantFormDrawer").style.display = "none";
       document.getElementById("productFormDrawer").style.display = "block";
+      document.getElementById("ppPhotoFiles").value = "";
+
+      if (productToEdit) {
+        document.getElementById("productFormTitle").textContent = `Modifica Sotto-scheda — ${productToEdit.product_name}`;
+        document.getElementById("saveProductBtn").textContent = "Salva modifiche sotto-scheda";
+        document.getElementById("ppEditId").value = productToEdit.id;
+        document.getElementById("ppPlantId").value = productToEdit.plant_id;
+        document.getElementById("ppName").value = productToEdit.product_name || "";
+        document.getElementById("ppMonths").value = (productToEdit.months || []).join(",");
+        document.getElementById("ppUsage").value = productToEdit.default_usage || "";
+        document.getElementById("ppTools").value = productToEdit.tools || "";
+        document.getElementById("ppTips").value = productToEdit.tips || "";
+        document.getElementById("ppWorkType").value = productToEdit.default_work_type || "";
+        document.getElementById("ppWorkDays").value = productToEdit.default_work_days || "";
+        document.getElementById("ppBenefits").value = productToEdit.benefits || "";
+        document.getElementById("ppContra").value = productToEdit.contraindications || "";
+        document.getElementById("ppRecipes").value = productToEdit.recipes || "";
+        draftProductPhotos = parsePhotoList(productToEdit.photos_json, "");
+      } else {
+        document.getElementById("productFormTitle").textContent = "Aggiungi Sotto-scheda Prodotto a una Pianta";
+        document.getElementById("saveProductBtn").textContent = "Salva Sotto-scheda Prodotto";
+        document.getElementById("ppEditId").value = "";
+        if (preselectedPlantId) document.getElementById("ppPlantId").value = preselectedPlantId;
+        document.getElementById("ppName").value = "";
+        document.getElementById("ppMonths").value = "";
+        document.getElementById("ppUsage").value = "";
+        document.getElementById("ppTools").value = "";
+        document.getElementById("ppTips").value = "";
+        document.getElementById("ppWorkType").value = "";
+        document.getElementById("ppWorkDays").value = "";
+        document.getElementById("ppBenefits").value = "";
+        document.getElementById("ppContra").value = "";
+        document.getElementById("ppRecipes").value = "";
+        draftProductPhotos = [];
+      }
+
+      renderDraftPhotos("ppExistingPhotosBox", draftProductPhotos, "removeDraftProductPhoto");
       document.getElementById("ppName").focus();
+    }
+
+    function openEditProduct(productId) {
+      const prod = state.products.find(x => x.id === productId);
+      if (prod) {
+        expandedPlants[prod.plant_id] = true;
+        openProductForm(prod.plant_id, prod);
+      }
     }
 
     function closeDrawers() {
       document.getElementById("plantFormDrawer").style.display = "none";
       document.getElementById("productFormDrawer").style.display = "none";
+      draftPlantPhotos = [];
+      draftProductPhotos = [];
     }
 
     function togglePlantExpand(plantId) {
@@ -1227,14 +1348,15 @@
       );
     }
 
-    async function addPlant(e) {
+    async function savePlantForm(e) {
       e.preventDefault();
       const btn = document.getElementById("savePlantBtn");
       btn.disabled = true;
       try {
+        const editId = document.getElementById("pEditId").value;
         const extraUrl = document.getElementById("pPhotoUrl").value.trim();
         const files = document.getElementById("pPhotoFiles").files;
-        const photos = await uploadPhotos(files, "plants", extraUrl);
+        const photos = await uploadPhotos(files, "plants", extraUrl, draftPlantPhotos);
 
         const payload = {
           common_name: document.getElementById("pCommon").value.trim(),
@@ -1244,21 +1366,30 @@
           photos_json: photos.length ? JSON.stringify(photos) : null,
           description: document.getElementById("pDesc").value.trim() || null,
           general_notes: document.getElementById("pGeneralNotes").value.trim() || null,
-          created_by: currentOperator.display_name,
           updated_by: currentOperator.display_name
         };
 
-        let { error } = await sb.from("plants").insert(payload);
-        if (error && error.message && error.message.toLowerCase().includes("photos_json")) {
-          delete payload.photos_json;
-          ({ error } = await sb.from("plants").insert(payload));
+        let res;
+        if (editId) {
+          res = await sb.from("plants").update(payload).eq("id", editId);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plants").update(payload).eq("id", editId);
+          }
+        } else {
+          payload.created_by = currentOperator.display_name;
+          res = await sb.from("plants").insert(payload);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plants").insert(payload);
+          }
         }
-        if (error) throw new Error("Errore salvataggio pianta: " + error.message);
 
-        e.target.reset();
+        if (res.error) throw new Error("Errore salvataggio pianta: " + res.error.message);
+
         closeDrawers();
         await refreshAllData();
-        showToast("Scheda pianta creata");
+        showToast(editId ? "Scheda pianta aggiornata" : "Scheda pianta creata");
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1266,7 +1397,7 @@
       }
     }
 
-    async function addPlantProduct(e) {
+    async function saveProductForm(e) {
       e.preventDefault();
       const plantId = document.getElementById("ppPlantId").value;
       if (!plantId) {
@@ -1276,8 +1407,9 @@
       const btn = document.getElementById("saveProductBtn");
       btn.disabled = true;
       try {
+        const editId = document.getElementById("ppEditId").value;
         const files = document.getElementById("ppPhotoFiles").files;
-        const photos = await uploadPhotos(files, `products/${plantId}`, "");
+        const photos = await uploadPhotos(files, `products/${plantId}`, "", draftProductPhotos);
 
         const months = document.getElementById("ppMonths").value
           .split(",")
@@ -1302,18 +1434,27 @@
           updated_by: currentOperator.display_name
         };
 
-        let { error } = await sb.from("plant_products").insert(payload);
-        if (error && error.message && error.message.toLowerCase().includes("photos_json")) {
-          delete payload.photos_json;
-          ({ error } = await sb.from("plant_products").insert(payload));
+        let res;
+        if (editId) {
+          res = await sb.from("plant_products").update(payload).eq("id", editId);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plant_products").update(payload).eq("id", editId);
+          }
+        } else {
+          res = await sb.from("plant_products").insert(payload);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plant_products").insert(payload);
+          }
         }
-        if (error) throw new Error("Errore salvataggio sotto-scheda: " + error.message);
 
-        e.target.reset();
+        if (res.error) throw new Error("Errore salvataggio sotto-scheda: " + res.error.message);
+
         expandedPlants[plantId] = true;
         closeDrawers();
         await refreshAllData();
-        showToast("Sotto-scheda prodotto aggiunta");
+        showToast(editId ? "Sotto-scheda aggiornata" : "Sotto-scheda prodotto aggiunta");
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1700,7 +1841,10 @@
                     : "";
                   return `
                     <div class="sub-product-card">
-                      <div><strong>${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
+                      <div class="compact-header">
+                        <div><strong>${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
+                        <button type="button" class="secondary small" onclick="openEditProduct('${sp.id}')">Modifica</button>
+                      </div>
                       <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
                       ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
                       ${sp.benefits ? `<div class="muted"><strong>Benefici:</strong> ${escapeHtml(sp.benefits)}</div>` : ""}
@@ -1727,6 +1871,7 @@
                 ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
               </div>
               <div class="actions" style="margin-top:0;">
+                <button type="button" class="secondary small" onclick="openEditPlant('${p.id}')">Modifica</button>
                 <button type="button" class="secondary small" onclick="openProductForm('${p.id}')">+ Sotto-scheda</button>
                 <button type="button" class="secondary small" onclick="togglePlantExpand('${p.id}')">${isOpen ? "Nascondi dettagli" : "Dettagli"}</button>
               </div>
