@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diario Raccolta Vegetali — Beta v0.1</title>
+  <style>
+    :root {
+      --bg: #f4f6f2;
+      --card: #ffffff;
+      --ink: #1f2a22;
+      --muted: #5b685e;
+      --primary: #2d6a4f;
+      --primary-dark: #1b4332;
+      --accent: #d88c28;
+      --warn-bg: #fff6e5;
+      --warn-border: #e0a94d;
+      --ok-bg: #e7f5ee;
+      --border: #dde4dd;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(20, 40, 25, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand small {
+      color: #c8e6d5;
+      font-size: 0.8rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .user-bar select, .user-bar button {
+      font-size: 0.85rem;
+    }
+
+    nav {
+      max-width: 1040px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 16px auto;
+      padding: 0 16px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+      color: var(--primary-dark);
+    }
+
+    .card h2 { font-size: 1.1rem; }
+    .card h3 { font-size: 1rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #c5d0c6;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row > * { flex: 1 1 140px; }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-dark); }
+
+    button.secondary {
+      background: #e9efe9;
+      color: var(--ink);
+      border: 1px solid #c5d0c6;
+    }
+
+    button.secondary:hover { background: #dce5dc; }
+
+    button.accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--primary-dark);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: #7c4a03;
+      border: 1px solid var(--warn-border);
+    }
+
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .notice {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin: 10px 0;
+    }
+
+    .inherited-box {
+      background: var(--ok-bg);
+      border: 1px solid #b8dec9;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .item-row {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .item-row:first-child { border-top: none; padding-top: 0; }
+
+    .plant-photo {
+      width: 100%;
+      max-height: 170px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #eef2ee;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Diario Raccolta Vegetali <span class="badge">Beta v0.1</span></h1>
+        <small>Agenda, schede riutilizzabili, GPS, lavorazioni e promemoria calendario</small>
+      </div>
+      <div class="user-bar">
+        <span>Operatore:</span>
+        <select id="activeUser" onchange="changeUser()">
+          <option value="Marco">Marco</option>
+          <option value="Giulia">Giulia</option>
+        </select>
+        <button class="secondary small" onclick="exportData()">Esporta JSON</button>
+        <button class="secondary small" onclick="resetDemo()">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="radar" onclick="switchTab('radar')">In stagione & Qui</button>
+    <button class="tab-btn" data-tab="nuova" onclick="switchTab('nuova')">+ Nuova Raccolta</button>
+    <button class="tab-btn" data-tab="lavorazioni" onclick="switchTab('lavorazioni')">Lavorazioni in corso</button>
+    <button class="tab-btn" data-tab="piante" onclick="switchTab('piante')">Schede Piante</button>
+    <button class="tab-btn" data-tab="storico" onclick="switchTab('storico')">Feed & Storico</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: RADAR STAGIONALE & MI TROVO QUI -->
+    <section id="panel-radar" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cosa raccogliere in questo periodo</h2>
+          <p class="muted">Basato sui mesi impostati nelle schede pianta per il mese corrente (<strong id="currentMonthLabel"></strong>).</p>
+          <div id="nowHarvestList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Prepariamoci a raccogliere (prossimi mesi)</h2>
+          <p class="muted">Finestre in arrivo: controlla attrezzi, contenitori e raccolte degli anni scorsi per capire se il tempo è giusto.</p>
+          <div id="upcomingHarvestList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mi trovo qui: cosa dona la natura in questo periodo e luogo?</h2>
+        <p class="muted">Usa la tua posizione GPS attuale (o coordinate di prova) e confronta i luoghi già salvati intorno a te in una finestra di circa +/- 35 giorni rispetto a oggi.</p>
+        <div class="row">
+          <div>
+            <label>Latitudine</label>
+            <input type="number" step="any" id="radarLat" placeholder="es. 45.4642" />
+          </div>
+          <div>
+            <label>Longitudine</label>
+            <input type="number" step="any" id="radarLng" placeholder="es. 9.1900" />
+          </div>
+          <div>
+            <label>Raggio ricerca (metri)</label>
+            <input type="number" id="radarRadius" value="1500" />
+          </div>
+        </div>
+        <div class="actions">
+          <button onclick="useCurrentLocationForRadar()">Usa posizione GPS attuale</button>
+          <button class="secondary" onclick="runHereRadar()">Cerca cosa c'è qui ora</button>
+        </div>
+        <div id="hereRadarResults" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NUOVA RACCOLTA -->
+    <section id="panel-nuova" class="panel">
+      <div class="card">
+        <h2>Registra una nuova raccolta</h2>
+        <form id="harvestForm" onsubmit="saveHarvest(event)">
+          <div class="row">
+            <div>
+              <label>Pianta / Specie *</label>
+              <select id="hPlantId" required onchange="onHarvestPlantChange()"></select>
+            </div>
+            <div>
+              <label>Parte / prodotto raccolto *</label>
+              <select id="hPart" required></select>
+            </div>
+            <div>
+              <label>Data di raccolta *</label>
+              <input type="date" id="hDate" required />
+            </div>
+          </div>
+
+          <div id="inheritedPlantInfo" class="inherited-box"></div>
+
+          <div class="row">
+            <div>
+              <label>Quantità (es. 250 g, 1 cestino)</label>
+              <input type="text" id="hQty" placeholder="es. 300 g" />
+            </div>
+            <div>
+              <label>Utilizzo / lavorazione prevista</label>
+              <select id="hUsage">
+                <option value="Tisana">Tisana</option>
+                <option value="Essiccazione">Essiccazione</option>
+                <option value="Oleolito">Oleolito</option>
+                <option value="Idrolato">Idrolato</option>
+                <option value="Composta">Composta</option>
+                <option value="Unguento">Unguento</option>
+                <option value="Consumo fresco">Consumo fresco</option>
+                <option value="Altro">Altro</option>
+              </select>
+            </div>
+            <div>
+              <label>Nome del luogo ("Trovato qui")</label>
+              <input type="text" id="hPlaceName" placeholder="es. Margine bosco sopra il ruscello" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Latitudine GPS</label>
+              <input type="number" step="any" id="hLat" placeholder="es. 45.8123" />
+            </div>
+            <div>
+              <label>Longitudine GPS</label>
+              <input type="number" step="any" id="hLng" placeholder="es. 9.2345" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="secondary" style="width:100%" onclick="captureHarvestGPS()">Rileva GPS ("Trovato qui")</button>
+            </div>
+          </div>
+
+          <label>Note sul campo (habitat, condizioni, osservazioni)</label>
+          <textarea id="hNotes" placeholder="es. Cime giovani e sane, terreno umido in mezz'ombra"></textarea>
+
+          <label style="margin-top:12px; font-weight:600;">
+            <input type="checkbox" id="hStartWork" style="width:auto; margin-right:6px;" onchange="toggleHarvestWorkBox()" />
+            Avvia subito una lavorazione con timer / promemoria calendario (es. essiccazione o oleolito)
+          </label>
+
+          <div id="harvestWorkBox" style="display:none; background:#f8faf8; border:1px dashed #b5c4b6; padding:12px; border-radius:10px; margin-top:8px;">
+            <div class="row">
+              <div>
+                <label>Tipo lavorazione</label>
+                <select id="hwType">
+                  <option value="Essiccazione">Essiccazione</option>
+                  <option value="Oleolito">Oleolito</option>
+                  <option value="Idrolato">Idrolato</option>
+                  <option value="Composta">Composta</option>
+                  <option value="Unguento">Unguento</option>
+                </select>
+              </div>
+              <div>
+                <label>Durata prevista (giorni)</label>
+                <input type="number" id="hwDays" value="7" min="1" />
+              </div>
+            </div>
+            <label>Note di lavorazione / ricetta rapida</label>
+            <input type="text" id="hwNotes" placeholder="es. Disporre su griglia all'ombra e controllare ogni 2 giorni" />
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button type="submit">Salva raccolta</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAVORAZIONI IN CORSO -->
+    <section id="panel-lavorazioni" class="panel">
+      <div class="card">
+        <h2>Nuova lavorazione / timer</h2>
+        <form onsubmit="addStandaloneWork(event)">
+          <div class="row">
+            <div>
+              <label>Pianta / Prodotto *</label>
+              <select id="wPlantId" required></select>
+            </div>
+            <div>
+              <label>Tipo lavorazione *</label>
+              <select id="wType">
+                <option value="Essiccazione">Essiccazione</option>
+                <option value="Oleolito">Oleolito</option>
+                <option value="Idrolato">Idrolato</option>
+                <option value="Composta">Composta</option>
+                <option value="Unguento">Unguento</option>
+              </select>
+            </div>
+            <div>
+              <label>Data inizio *</label>
+              <input type="date" id="wStart" required />
+            </div>
+            <div>
+              <label>Durata (giorni) *</label>
+              <input type="number" id="wDays" value="7" min="1" required />
+            </div>
+          </div>
+          <label>Ricetta / istruzioni / note</label>
+          <input type="text" id="wNotes" placeholder="es. Camomilla in essiccazione: controllare se i capolini si sbriciolano" />
+          <div class="actions">
+            <button type="submit">Avvia lavorazione</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Lavorazioni in corso e completate</h2>
+        <div id="worksList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCHEDE PIANTE -->
+    <section id="panel-piante" class="panel">
+      <div class="card">
+        <h2>Aggiungi nuova scheda pianta</h2>
+        <p class="muted">I dati inseriti qui (attrezzi, consigli, mesi di raccolta, benefici e controindicazioni) saranno riutilizzati automaticamente nelle raccolte.</p>
+        <form onsubmit="addPlant(event)">
+          <div class="row">
+            <div>
+              <label>Nome comune *</label>
+              <input type="text" id="pCommon" required placeholder="es. Calendula" />
+            </div>
+            <div>
+              <label>Nome scientifico</label>
+              <input type="text" id="pScientific" placeholder="es. Calendula officinalis" />
+            </div>
+            <div>
+              <label>Famiglia</label>
+              <input type="text" id="pFamily" placeholder="es. Asteraceae" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Parte da raccogliere</label>
+              <input type="text" id="pPart" placeholder="es. Fiori / capolini" />
+            </div>
+            <div>
+              <label>Mesi ideali (numeri 1-12 separati da virgola)</label>
+              <input type="text" id="pMonths" placeholder="es. 5,6,7,8,9" />
+            </div>
+            <div>
+              <label>URL foto (opzionale)</label>
+              <input type="url" id="pPhoto" placeholder="https://..." />
+            </div>
+          </div>
+
+          <label>Attrezzi / utensili consigliati (riutilizzati in raccolta)</label>
+          <input type="text" id="pTools" placeholder="es. Forbicine, cestino basso e largo" />
+
+          <label>Consigli pratici di raccolta</label>
+          <input type="text" id="pTips" placeholder="es. Raccogliere a metà mattina dopo l'asciugatura della rugiada" />
+
+          <div class="row">
+            <div>
+              <label>Benefici e usi</label>
+              <textarea id="pBenefits" placeholder="es. Lenitiva per la pelle, base per oleoliti e unguenti"></textarea>
+            </div>
+            <div>
+              <label>Controindicazioni e avvertenze</label>
+              <textarea id="pContraindications" placeholder="es. Cautela in caso di allergia alle Asteraceae o gravidanza"></textarea>
+            </div>
+          </div>
+
+          <label>Ricette / note di trasformazione</label>
+          <textarea id="pRecipes" placeholder="es. Oleolito: fiori essiccati a bagnomaria o macerazione 30 giorni in olio d'oliva"></textarea>
+
+          <div class="actions">
+            <button type="submit">Salva scheda pianta</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Archivio schede piante (<span id="plantCount">0</span>)</h2>
+        <div id="plantsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FEED & STORICO -->
+    <section id="panel-storico" class="panel">
+      <div class="card">
+        <h2>Stime e confronto annuale per pianta / parte</h2>
+        <p class="muted">Riepilogo delle raccolte registrate per confrontare periodi, quantità e luoghi rispetto all'anno precedente.</p>
+        <div id="estimatesList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Feed raccolte e log attività</h2>
+        <div id="feedList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "vegetali_beta_v01_data";
+    const MONTH_NAMES = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+
+    const SEED_DATA = {
+      activeUser: "Marco",
+      plants: [
+        {
+          id: "p_ortica",
+          commonName: "Ortica",
+          scientificName: "Urtica dioica",
+          family: "Urticaceae",
+          photo: "",
+          description: "Pianta erbacea perenne con foglie opposte seghettate e peli urticanti.",
+          parts: [
+            { part: "Foglie e cime giovani", months: [3, 4, 5, 9, 10], usage: "Tisana / Cucina" }
+          ],
+          tools: "Guanti antiurticanti, forbici, cestino traspirante",
+          tips: "Raccogliere le cime apicali più tenere; evitare zone lungo strade trafficate o terreni concimati chimicamente.",
+          benefits: "Ricca di sali minerali; tradizionalmente usata in infusi e preparazioni depurative.",
+          contraindications: "Verificare sempre l'identificazione; valutare cautela in gravidanza, terapia anticoagulante o problemi renali/pressori.",
+          recipes: "Decotto o tisana con foglie fresche o essiccate; ottima anche sbollentata per minestre o frittate.",
+          updatedBy: "Marco",
+          updatedAt: "2026-03-10"
+        },
+        {
+          id: "p_camomilla",
+          commonName: "Camomilla comune",
+          scientificName: "Matricaria chamomilla",
+          family: "Asteraceae",
+          photo: "",
+          description: "Pianta annuale con capolini dal centro giallo convesso e ligule bianche.",
+          parts: [
+            { part: "Capolini / fiori", months: [5, 6, 7], usage: "Essiccazione / Tisana" }
+          ],
+          tools: "Piccolo pettine raccoglitore o dita, sacchetto/cestino areato",
+          tips: "Raccogliere i fiori appena sbocciati in giornate asciutte; essiccare rapidamente all'ombra e al riparo dall'umidità.",
+          benefits: "Impiegata per infusi rilassanti e digestivi e per preparazioni cosmetiche lenitive.",
+          contraindications: "Attenzione a possibili reazioni allergiche in soggetti sensibili alle Asteraceae.",
+          recipes: "Essiccazione: 5-7 giorni in strato sottile in luogo ventilato e buio, poi conservare in barattolo ermetico.",
+          updatedBy: "Giulia",
+          updatedAt: "2026-05-18"
+        },
+        {
+          id: "p_sambuco",
+          commonName: "Sambuco nero",
+          scientificName: "Sambucus nigra",
+          family: "Adoxaceae",
+          photo: "",
+          description: "Arbusto o piccolo albero con grandi corimbi di fiori bianchi e bacche scure a fine estate.",
+          parts: [
+            { part: "Fiori (corimbi)", months: [5, 6], usage: "Idrolato / Sciroppo" },
+            { part: "Bacche mature", months: [8, 9], usage: "Composta / Estratti" }
+          ],
+          tools: "Cesoie o forbici, contenitore rigido per non schiacciare le bacche",
+          tips: "Non confondere con il sambuco ebulo (erbaceo, sgradevole/tossico). Le bacche vanno consumate cotte.",
+          benefits: "Fiori e bacche sono tradizionalmente utilizzati in preparazioni stagionali e gastronomiche.",
+          contraindications: "Bacche crude, semi, foglie e corteccia possono causare disturbi gastrointestinali: cuocere bene le bacche.",
+          recipes: "Composta di bacche: sgranare i corimbi maturi, cuocere con zucchero/limone e invasettare.",
+          updatedBy: "Marco",
+          updatedAt: "2026-06-02"
+        }
+      ],
+      harvests: [
+        {
+          id: "h_1",
+          plantId: "p_ortica",
+          part: "Foglie e cime giovani",
+          date: "2025-04-14",
+          qty: "350 g",
+          usage: "Tisana",
+          placeName: "Prato alto vicino al muretto",
+          lat: 45.812,
+          lng: 9.234,
+          notes: "Piante molto vigorose dopo piogge leggere.",
+          user: "Marco"
+        },
+        {
+          id: "h_2",
+          plantId: "p_camomilla",
+          part: "Capolini / fiori",
+          date: "2025-06-08",
+          qty: "180 g",
+          usage: "Essiccazione",
+          placeName: "Margine campo soleggiato",
+          lat: 45.815,
+          lng: 9.239,
+          notes: "Raccolta a metà mattina, fiori ben aperti.",
+          user: "Giulia"
+        },
+        {
+          id: "h_3",
+          plantId: "p_sambuco",
+          part: "Fiori (corimbi)",
+          date: "2026-05-24",
+          qty: "12 corimbi",
+          usage: "Idrolato",
+          placeName: "Sentiero del torrente",
+          lat: 45.819,
+          lng: 9.241,
+          notes: "Profumo intenso, piante sane.",
+          user: "Marco"
+        }
+      ],
+      works: [
+        {
+          id: "w_1",
+          plantId: "p_camomilla",
+          type: "Essiccazione",
+          startDate: "2026-12-08",
+          days: 7,
+          notes: "Controllare se i capolini si sbriciolano facilmente tra le dita.",
+          status: "In corso",
+          user: "Giulia"
+        },
+        {
+          id: "w_2",
+          plantId: "p_ortica",
+          type: "Oleolito",
+          startDate: "2026-11-15",
+          days: 30,
+          notes: "Macerazione in vasetto di vetro: agitare ogni 2 giorni.",
+          status: "In corso",
+          user: "Marco"
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SEED_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getPlantById(id) {
+      return state.plants.find(p => p.id === id) || { commonName: "Specie sconosciuta" };
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() + Number(days || 0));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function daysRemaining(endDateStr) {
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const end = new Date(endDateStr + "T12:00:00");
+      return Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatGoogleCalendarUrl(title, dateStr, details) {
+      const clean = dateStr.replaceAll("-", "");
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: title,
+        dates: `${clean}/${clean}`,
+        details: details || "Promemoria generato da Diario Raccolta Vegetali"
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = v => v * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function dayOfYearDiff(dateStrA, dateStrB) {
+      const toDay = s => {
+        const d = new Date(s + "T12:00:00");
+        const start = new Date(d.getFullYear(), 0, 0);
+        return Math.floor((d - start) / 86400000);
+      };
+      const diff = Math.abs(toDay(dateStrA) - toDay(dateStrB));
+      return Math.min(diff, 365 - diff);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + tabName).classList.add("active");
+      renderAll();
+    }
+
+    function changeUser() {
+      state.activeUser = document.getElementById("activeUser").value;
+      saveState();
+      showToast("Operatore attivo: " + state.activeUser);
+    }
+
+    function toggleHarvestWorkBox() {
+      const checked = document.getElementById("hStartWork").checked;
+      document.getElementById("harvestWorkBox").style.display = checked ? "block" : "none";
+    }
+
+    function populatePlantSelects() {
+      const selects = ["hPlantId", "wPlantId"];
+      selects.forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = state.plants.map(p =>
+          `<option value="${p.id}">${p.commonName}${p.scientificName ? " (" + p.scientificName + ")" : ""}</option>`
+        ).join("");
+        if (prev && state.plants.some(p => p.id === prev)) sel.value = prev;
+      });
+      onHarvestPlantChange();
+    }
+
+    function onHarvestPlantChange() {
+      const plantId = document.getElementById("hPlantId").value;
+      const plant = state.plants.find(p => p.id === plantId);
+      const partSel = document.getElementById("hPart");
+      const infoBox = document.getElementById("inheritedPlantInfo");
+
+      if (!plant) return;
+
+      const parts = (plant.parts && plant.parts.length)
+        ? plant.parts.map(x => x.part)
+        : ["Parte / prodotto"];
+      partSel.innerHTML = parts.map(pt => `<option value="${pt}">${pt}</option>`).join("");
+
+      const monthsText = (plant.parts && plant.parts.length)
+        ? plant.parts.map(x => `${x.part}: ${(x.months || []).map(m => MONTH_NAMES[m - 1]).join(", ") || "tutto l'anno"}`).join(" | ")
+        : "Non specificati";
+
+      infoBox.innerHTML = `
+        <strong>Dati riutilizzati dalla scheda ${plant.commonName}:</strong><br/>
+        <span class="muted">Periodi indicativi:</span> ${monthsText}<br/>
+        <span class="muted">Attrezzi consigliati:</span> <strong>${plant.tools || "Nessuno indicato"}</strong><br/>
+        <span class="muted">Consigli campo:</span> ${plant.tips || "—"}<br/>
+        ${plant.contraindications ? `<div class="notice"><strong>Avvertenze:</strong> ${plant.contraindications}</div>` : ""}
+      `;
+    }
+
+    function captureHarvestGPS() {
+      if (!navigator.geolocation) {
+        showToast("Geolocalizzazione non supportata dal browser");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("hLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("hLng").value = pos.coords.longitude.toFixed(6);
+          showToast("Posizione GPS acquisita");
+        },
+        err => showToast("GPS non disponibile: " + err.message)
+      );
+    }
+
+    function useCurrentLocationForRadar() {
+      if (!navigator.geolocation) {
+        showToast("Geolocalizzazione non supportata");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("radarLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("radarLng").value = pos.coords.longitude.toFixed(6);
+          runHereRadar();
+        },
+        err => showToast("GPS non disponibile: " + err.message)
+      );
+    }
+
+    function saveHarvest(e) {
+      e.preventDefault();
+      const plantId = document.getElementById("hPlantId").value;
+      const date = document.getElementById("hDate").value;
+      const harvest = {
+        id: "h_" + Date.now(),
+        plantId,
+        part: document.getElementById("hPart").value,
+        date,
+        qty: document.getElementById("hQty").value.trim(),
+        usage: document.getElementById("hUsage").value,
+        placeName: document.getElementById("hPlaceName").value.trim() || "Punto salvato",
+        lat: document.getElementById("hLat").value ? Number(document.getElementById("hLat").value) : null,
+        lng: document.getElementById("hLng").value ? Number(document.getElementById("hLng").value) : null,
+        notes: document.getElementById("hNotes").value.trim(),
+        user: state.activeUser
+      };
+
+      state.harvests.unshift(harvest);
+
+      if (document.getElementById("hStartWork").checked) {
+        state.works.unshift({
+          id: "w_" + Date.now(),
+          plantId,
+          type: document.getElementById("hwType").value,
+          startDate: date,
+          days: Number(document.getElementById("hwDays").value || 7),
+          notes: document.getElementById("hwNotes").value.trim(),
+          status: "In corso",
+          user: state.activeUser
+        });
+      }
+
+      saveState();
+      document.getElementById("harvestForm").reset();
+      document.getElementById("hDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("harvestWorkBox").style.display = "none";
+      onHarvestPlantChange();
+      renderAll();
+      showToast("Raccolta salvata");
+    }
+
+    function addStandaloneWork(e) {
+      e.preventDefault();
+      state.works.unshift({
+        id: "w_" + Date.now(),
+        plantId: document.getElementById("wPlantId").value,
+        type: document.getElementById("wType").value,
+        startDate: document.getElementById("wStart").value,
+        days: Number(document.getElementById("wDays").value || 7),
+        notes: document.getElementById("wNotes").value.trim(),
+        status: "In corso",
+        user: state.activeUser
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+      renderWorks();
+      showToast("Lavorazione avviata");
+    }
+
+    function toggleWorkStatus(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      w.status = w.status === "In corso" ? "Completata" : "In corso";
+      w.user = state.activeUser;
+      saveState();
+      renderWorks();
+    }
+
+    function addPlant(e) {
+      e.preventDefault();
+      const monthsRaw = document.getElementById("pMonths").value;
+      const months = monthsRaw
+        .split(",")
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => n >= 1 && n <= 12);
+
+      const partName = document.getElementById("pPart").value.trim() || "Parte utile";
+
+      state.plants.unshift({
+        id: "p_" + Date.now(),
+        commonName: document.getElementById("pCommon").value.trim(),
+        scientificName: document.getElementById("pScientific").value.trim(),
+        family: document.getElementById("pFamily").value.trim(),
+        photo: document.getElementById("pPhoto").value.trim(),
+        description: "",
+        parts: [{ part: partName, months, usage: "Varie" }],
+        tools: document.getElementById("pTools").value.trim(),
+        tips: document.getElementById("pTips").value.trim(),
+        benefits: document.getElementById("pBenefits").value.trim(),
+        contraindications: document.getElementById("pContraindications").value.trim(),
+        recipes: document.getElementById("pRecipes").value.trim(),
+        updatedBy: state.activeUser,
+        updatedAt: new Date().toISOString().slice(0, 10)
+      });
+
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast("Scheda pianta aggiunta");
+    }
+
+    function renderRadar() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const nextM = (m % 12) + 1;
+      document.getElementById("currentMonthLabel").textContent = `${MONTH_NAMES[m - 1]} (${m})`;
+
+      const nowItems = [];
+      const upcomingItems = [];
+
+      state.plants.forEach(p => {
+        (p.parts || []).forEach(pt => {
+          const months = pt.months || [];
+          const pastHarvests = state.harvests.filter(h => h.plantId === p.id && h.part === pt.part);
+          const lastHint = pastHarvests.length
+            ? `Storico: ultima raccolta il ${pastHarvests[0].date} (${pastHarvests[0].placeName})`
+            : "Nessuna raccolta storica registrata";
+
+          if (months.includes(m)) {
+            nowItems.push({ plant: p, part: pt, lastHint });
+          } else if (months.includes(nextM)) {
+            upcomingItems.push({ plant: p, part: pt, lastHint });
+          }
+        });
+      });
+
+      document.getElementById("nowHarvestList").innerHTML = nowItems.length
+        ? nowItems.map(item => `
+          <div class="item-row">
+            <strong>${item.plant.commonName}</strong> — <span class="badge">${item.part.part}</span>
+            <div class="muted">Attrezzi: ${item.plant.tools || "—"}</div>
+            <div class="muted">${item.lastHint}</div>
+          </div>
+        `).join("")
+        : `<p class="muted">Nessuna finestra impostata per il mese corrente. Aggiungi i mesi nelle Schede Piante.</p>`;
+
+      document.getElementById("upcomingHarvestList").innerHTML = upcomingItems.length
+        ? upcomingItems.map(item => `
+          <div class="item-row">
+            <strong>${item.plant.commonName}</strong> — <span class="badge warn">${item.part.part}</span>
+            <div class="muted">Prepara: ${item.plant.tools || "attrezzi base"}</div>
+            <div class="muted">${item.lastHint} — <em>il tempo è giusto? Controlla meteo/microclima sul posto.</em></div>
+          </div>
+        `).join("")
+        : `<p class="muted">Nessuna finestra in arrivo per il mese prossimo.</p>`;
+    }
+
+    function runHereRadar() {
+      const lat = Number(document.getElementById("radarLat").value);
+      const lng = Number(document.getElementById("radarLng").value);
+      const radius = Number(document.getElementById("radarRadius").value || 1500);
+      const out = document.getElementById("hereRadarResults");
+
+      if (!lat || !lng) {
+        out.innerHTML = `<p class="muted">Inserisci latitudine e longitudine oppure premi "Usa posizione GPS attuale".</p>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const matches = state.harvests
+        .filter(h => typeof h.lat === "number" && typeof h.lng === "number")
+        .map(h => {
+          const dist = haversineMeters(lat, lng, h.lat, h.lng);
+          const dayDiff = dayOfYearDiff(todayStr, h.date);
+          return { ...h, dist, dayDiff };
+        })
+        .filter(x => x.dist <= radius && x.dayDiff <= 35)
+        .sort((a, b) => a.dist - b.dist);
+
+      if (!matches.length) {
+        out.innerHTML = `<p class="muted">Nessun ritrovamento storico entro ${radius} m in questa finestra stagionale (+/- 35 giorni). Puoi registrare tu il primo ritrovamento qui!</p>`;
+        return;
+      }
+
+      out.innerHTML = matches.map(m => {
+        const plant = getPlantById(m.plantId);
+        return `
+          <div class="item-row">
+            <strong>${plant.commonName}</strong> (${m.part}) — <span class="badge">${Math.round(m.dist)} m</span>
+            <div class="muted">Luogo: ${m.placeName} | Registrato il ${m.date} (${m.qty || "q.tà n.d."}) — da ${m.user}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWorks() {
+      const el = document.getElementById("worksList");
+      if (!state.works.length) {
+        el.innerHTML = `<p class="muted">Nessuna lavorazione registrata.</p>`;
+        return;
+      }
+      el.innerHTML = state.works.map(w => {
+        const plant = getPlantById(w.plantId);
+        const endDate = addDays(w.startDate, w.days);
+        const rem = daysRemaining(endDate);
+        const calUrl = formatGoogleCalendarUrl(
+          `Fine ${w.type}: ${plant.commonName}`,
+          endDate,
+          `${w.type} di ${plant.commonName} avviata il ${w.startDate} (${w.days} gg). ${w.notes || ""}`
+        );
+        const statusBadge = w.status === "Completata"
+          ? `<span class="badge">Completata</span>`
+          : rem <= 0
+            ? `<span class="badge warn">Pronta / Scaduta (${endDate})</span>`
+            : `<span class="badge">In corso — fine ${endDate} (${rem} gg)</span>`;
+
+        return `
+          <div class="item-row">
+            <div><strong>${plant.commonName} — ${w.type}</strong> ${statusBadge}</div>
+            <div class="muted">Inizio: ${w.startDate} | Durata: ${w.days} giorni | Avviata da: ${w.user}</div>
+            ${w.notes ? `<div style="margin-top:4px;">${w.notes}</div>` : ""}
+            <div class="actions">
+              <a href="${calUrl}" target="_blank" rel="noopener">
+                <button type="button" class="accent small">+ Google Calendar</button>
+              </a>
+              <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}')">
+                ${w.status === "In corso" ? "Segna completata" : "Riapri lavorazione"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlants() {
+      document.getElementById("plantCount").textContent = state.plants.length;
+      document.getElementById("plantsList").innerHTML = state.plants.map(p => {
+        const plantHistory = state.harvests.filter(h => h.plantId === p.id);
+        const partsHtml = (p.parts || []).map(pt =>
+          `<span class="badge">${pt.part}: ${(pt.months || []).map(m => MONTH_NAMES[m - 1]).join(", ") || "—"}</span>`
+        ).join("");
+
+        return `
+          <div class="item-row">
+            ${p.photo ? `<img src="${p.photo}" alt="${p.commonName}" class="plant-photo" />` : ""}
+            <div>
+              <strong>${p.commonName}</strong>
+              ${p.scientificName ? `<em>(${p.scientificName})</em>` : ""}
+              ${p.family ? `<span class="muted">• ${p.family}</span>` : ""}
+            </div>
+            <div style="margin:6px 0;">${partsHtml}</div>
+            <div><strong>Attrezzi:</strong> ${p.tools || "—"}</div>
+            ${p.tips ? `<div><strong>Consigli:</strong> ${p.tips}</div>` : ""}
+            ${p.benefits ? `<div><strong>Benefici:</strong> ${p.benefits}</div>` : ""}
+            ${p.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${p.contraindications}</div>` : ""}
+            ${p.recipes ? `<div><strong>Ricette / note:</strong> ${p.recipes}</div>` : ""}
+            <div class="muted" style="margin-top:6px;">
+              Raccolte registrate: <strong>${plantHistory.length}</strong> • Ultimo agg.: ${p.updatedAt || ""} (${p.updatedBy || ""})
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHistoryAndEstimates() {
+      const grouped = {};
+      state.harvests.forEach(h => {
+        const key = `${h.plantId}__${h.part}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(h);
+      });
+
+      const estEl = document.getElementById("estimatesList");
+      const keys = Object.keys(grouped);
+      estEl.innerHTML = keys.length
+        ? keys.map(k => {
+            const list = grouped[k];
+            const plant = getPlantById(list[0].plantId);
+            const years = [...new Set(list.map(x => x.date.slice(0, 4)))].sort().join(", ");
+            const last = list[0];
+            return `
+              <div class="item-row">
+                <strong>${plant.commonName} — ${list[0].part}</strong>
+                <div class="muted">Ritrovamenti registrati: <strong>${list.length}</strong> | Anni: ${years}</div>
+                <div class="muted">Ultimo: ${last.date} presso <em>${last.placeName}</em> (${last.qty || "q.tà n.d."}) — ${last.user}</div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Nessun dato per le stime.</p>`;
+
+      const feedEl = document.getElementById("feedList");
+      feedEl.innerHTML = state.harvests.length
+        ? state.harvests.map(h => {
+            const plant = getPlantById(h.plantId);
+            const gpsTxt = (typeof h.lat === "number" && typeof h.lng === "number")
+              ? `GPS ${h.lat.toFixed(4)}, ${h.lng.toFixed(4)}`
+              : "GPS non rilevato";
+            return `
+              <div class="item-row">
+                <strong>${h.date}</strong> — <strong>${plant.commonName}</strong> (${h.part}) <span class="badge">${h.usage}</span>
+                <div>Luogo: <strong>${h.placeName}</strong> <span class="muted">(${gpsTxt})</span> • Quantità: <strong>${h.qty || "—"}</strong></div>
+                ${h.notes ? `<div class="muted">${h.notes}</div>` : ""}
+                <div class="muted">Registrato da: <strong>${h.user}</strong></div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Nessuna raccolta nel feed.</p>`;
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diario-raccolta-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON esportato");
+    }
+
+    function resetDemo() {
+      if (!confirm("Ripristinare i dati di esempio iniziali?")) return;
+      state = JSON.parse(JSON.stringify(SEED_DATA));
+      saveState();
+      renderAll();
+      showToast("Dati demo ripristinati");
+    }
+
+    function renderAll() {
+      document.getElementById("activeUser").value = state.activeUser || "Marco";
+      populatePlantSelects();
+      renderRadar();
+      renderWorks();
+      renderPlants();
+      renderHistoryAndEstimates();
+    }
+
+    document.getElementById("hDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+    renderAll();
+  </script>
+</body>
+</html>
