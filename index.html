@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.7</title>
+  <title>Diario Raccolta Vegetali — Beta v0.7.1</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -466,7 +466,7 @@
       <div class="brand" onclick="switchTab('home')">
         <span style="font-size:1.45rem;">🌿</span>
         <div>
-          <h1>Diario Raccolta Vegetali <span class="badge">v0.7</span></h1>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.7.1</span></h1>
           <small>Quaderno di campo, schede botaniche, ricette e lavorazioni</small>
         </div>
       </div>
@@ -481,7 +481,7 @@
     <div class="card">
       <h2>Accesso operatore</h2>
       <p class="muted">Entra con la tua <strong>Email e Password</strong> (più rapido e senza limiti di invio email).</p>
-      <form onsubmit="loginWithPassword(event)">
+      <form id="loginForm" onsubmit="loginWithPassword(event)">
         <label>Email</label>
         <input type="email" id="loginEmail" required placeholder="nome@esempio.it" />
         <label>Password</label>
@@ -1181,8 +1181,7 @@
             list.push(trimmed);
           }
         } else {
-          trimmed.split(/[
-,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
+          trimmed.split(/[\n,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
         }
       }
       if (fallbackSingleUrl && typeof fallbackSingleUrl === "string" && fallbackSingleUrl.trim()) {
@@ -1336,7 +1335,7 @@
     }
 
     async function loginWithPassword(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const btn = document.getElementById("loginPasswordBtn");
@@ -1344,14 +1343,23 @@
       btn.disabled = true;
       msgBox.innerHTML = `<p class="muted">Accesso in corso...</p>`;
 
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-
-      if (error) {
-        msgBox.innerHTML = `<div class="notice">Accesso non riuscito: ${escapeHtml(error.message)}</div>`;
-      } else {
-        msgBox.innerHTML = "";
-        await checkSession();
+      try {
+        if (!sb || !sb.auth) {
+          throw new Error("Client Supabase non inizializzato.");
+        }
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          msgBox.innerHTML = `<div class="notice">Accesso non riuscito: ${escapeHtml(error.message)}</div>`;
+        } else if (!data || !data.session) {
+          msgBox.innerHTML = `<div class="notice">Accesso completato ma nessuna sessione attiva restituita. Controlla la conferma email o le impostazioni Auth su Supabase.</div>`;
+        } else {
+          msgBox.innerHTML = "";
+          await checkSession();
+        }
+      } catch (err) {
+        msgBox.innerHTML = `<div class="notice">Errore durante il login: ${escapeHtml(err.message || String(err))}</div>`;
+      } finally {
+        btn.disabled = false;
       }
     }
 
