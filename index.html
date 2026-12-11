@@ -298,3 +298,2516 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--primary-dark);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: #7c4a03;
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f1b8b2;
+    }
+
+    .badge.admin {
+      background: #e5ecff;
+      color: #1f3b8c;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .notice {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin: 10px 0;
+    }
+
+    .notice.urgent {
+      background: var(--danger-bg);
+      border-left-color: var(--danger);
+    }
+
+    .inherited-box {
+      background: var(--ok-bg);
+      border: 1px solid #b8dec9;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .toolbar-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap { flex: 1 1 240px; }
+
+    .drawer-box {
+      background: var(--sub-bg);
+      border: 1px solid #c5d5c6;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .ing-row-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .sub-products-wrap {
+      margin-top: 10px;
+      padding-left: 12px;
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: 10px;
+    }
+
+    .sub-product-card {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .item-row {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .item-row:first-child { border-top: none; padding-top: 0; }
+
+    .compact-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .photo-thumb-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .photo-thumb {
+      width: 96px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #eef2ee;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .auth-box {
+      max-width: 440px;
+      margin: 36px auto;
+      padding: 0 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <span style="font-size:1.45rem;">🌿</span>
+        <div>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.7</span></h1>
+          <small>Quaderno di campo, schede botaniche, ricette e lavorazioni</small>
+        </div>
+      </div>
+      <button type="button" class="hamburger-btn" id="hamburgerBtn" style="display:none;" onclick="toggleMobileMenu()" aria-label="Apri menu">
+        ☰ Menu
+      </button>
+    </div>
+  </div>
+
+  <!-- SCHERMATA LOGIN -->
+  <div id="authScreen" class="auth-box">
+    <div class="card">
+      <h2>Accesso operatore</h2>
+      <p class="muted">Entra con la tua <strong>Email e Password</strong> (più rapido e senza limiti di invio email).</p>
+      <form onsubmit="loginWithPassword(event)">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required placeholder="nome@esempio.it" />
+        <label>Password</label>
+        <input type="password" id="loginPassword" required placeholder="La tua password" />
+        <div class="actions" style="margin-top:14px;">
+          <button type="submit" id="loginPasswordBtn">Accedi con password</button>
+          <button type="button" class="secondary" id="magicLinkBtn" onclick="sendMagicLink()">Invia link via email</button>
+        </div>
+      </form>
+      <div id="authMessage" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- SCHERMATA NON AUTORIZZATO -->
+  <div id="unauthorizedScreen" class="auth-box" style="display:none;">
+    <div class="card">
+      <h2>Account in attesa di abilitazione</h2>
+      <p>Hai effettuato l'accesso con <strong id="unauthEmail"></strong>, ma questo indirizzo non risulta attivo nella tabella degli operatori autorizzati.</p>
+      <div class="actions">
+        <button onclick="checkSession()">Riprova verifica</button>
+        <button class="secondary" onclick="logout()">Cambia account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICAZIONE PRINCIPALE -->
+  <div id="appShell" style="display:none;">
+    <div class="nav-wrap">
+      <nav class="main-nav" id="mainNav">
+        <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
+        <button class="tab-btn" data-tab="nuova" onclick="switchTab('nuova')">🧺 + Nuova Raccolta</button>
+        <button class="tab-btn" data-tab="lavorazioni" onclick="switchTab('lavorazioni')">⏳ Lavorazioni</button>
+        <button class="tab-btn" data-tab="ricette" onclick="switchTab('ricette')">🧪 Ricette</button>
+        <button class="tab-btn" data-tab="radar" onclick="switchTab('radar')">🧭 In stagione & Qui</button>
+        <button class="tab-btn" data-tab="piante" onclick="switchTab('piante')">🌱 Piante & Prodotti</button>
+        <button class="tab-btn" data-tab="storico" onclick="switchTab('storico')">📜 Feed & Storico</button>
+        <button class="tab-btn" data-tab="profilo" onclick="switchTab('profilo')">👤 Utente</button>
+        <button class="tab-btn" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">🔐 Operatori</button>
+      </nav>
+    </div>
+
+    <main>
+      <!-- TAB 0: HOME PAGE -->
+      <section id="panel-home" class="panel active">
+        <div class="card">
+          <div class="compact-header">
+            <div>
+              <h2 style="margin-bottom:2px;">⏳ Stato lavorazioni & scadenze</h2>
+              <div class="muted">Controllo immediato delle preparazioni in corso o pronte da verificare.</div>
+            </div>
+            <button type="button" class="secondary small" onclick="switchTab('lavorazioni')">Vai a tutte le lavorazioni</button>
+          </div>
+          <div id="homeWorksReport" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="home-grid">
+          <button type="button" class="home-tile" onclick="switchTab('nuova')">
+            <div class="tile-top">
+              <span class="tile-icon">🧺</span>
+              <span class="badge">Campo</span>
+            </div>
+            <div class="tile-title">+ Nuova Raccolta</div>
+            <div class="tile-desc">Registra piante raccolte, quantità, luogo GPS e avvia eventuali lavorazioni.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('lavorazioni')">
+            <div class="tile-top">
+              <span class="tile-icon warn">⚗️</span>
+              <span class="badge warn" id="homeActiveWorksCount">0 attive</span>
+            </div>
+            <div class="tile-title">Lavorazioni in corso</div>
+            <div class="tile-desc">Timer, modifica in corso, step successivi e promemoria Google Calendar.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('ricette')">
+            <div class="tile-top">
+              <span class="tile-icon">🧪</span>
+              <span class="badge" id="homeRecipesCount">0 ricette</span>
+            </div>
+            <div class="tile-title">Ricette & Lavorazioni</div>
+            <div class="tile-desc">Miscele multi-ingrediente, incroci tra preparati e occorrente/contenitori.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('radar')">
+            <div class="tile-top">
+              <span class="tile-icon">🧭</span>
+              <span class="badge" id="homeMonthBadge">Mese</span>
+            </div>
+            <div class="tile-title">In stagione & Qui</div>
+            <div class="tile-desc">Cosa raccogliere adesso, cosa preparare per il mese prossimo e radar GPS.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('piante')">
+            <div class="tile-top">
+              <span class="tile-icon">🌱</span>
+              <span class="badge" id="homePlantsCount">0 piante</span>
+            </div>
+            <div class="tile-title">Piante & Sotto-schede</div>
+            <div class="tile-desc">Archivio botanico, parti utilizzabili, foto, attrezzi e controindicazioni.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('storico')">
+            <div class="tile-top">
+              <span class="tile-icon">📜</span>
+              <span class="badge" id="homeHarvestsCount">0 raccolte</span>
+            </div>
+            <div class="tile-title">Feed & Storico</div>
+            <div class="tile-desc">Diario cronologico delle raccolte e confronto tra gli anni passati.</div>
+          </button>
+
+          <button type="button" class="home-tile" onclick="switchTab('profilo')">
+            <div class="tile-top">
+              <span class="tile-icon">👤</span>
+              <span class="badge" id="homeUserRoleBadge">Operatore</span>
+            </div>
+            <div class="tile-title">Utente & Strumenti</div>
+            <div class="tile-desc">Profilo attivo, aggiornamento manuale dati, esportazione backup JSON ed uscita.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 1: IN STAGIONE & QUI -->
+      <section id="panel-radar" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Cosa raccogliere in questo periodo</h2>
+            <p class="muted">Sotto-schede prodotto attive nel mese corrente (<strong id="currentMonthLabel"></strong>).</p>
+            <div id="nowHarvestList"></div>
+          </div>
+
+          <div class="card">
+            <h2>Prepariamoci a raccogliere (prossimo mese)</h2>
+            <p class="muted">Prodotti in arrivo: prepara attrezzi, contenitori e confronta le date degli anni scorsi.</p>
+            <div id="upcomingHarvestList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Mi trovo qui: cosa dona la natura in questo periodo e luogo?</h2>
+          <p class="muted">Confronta la tua posizione GPS attuale con i ritrovamenti storici salvati entro il raggio scelto e +/- 35 giorni rispetto a oggi.</p>
+          <div class="row">
+            <div>
+              <label>Latitudine</label>
+              <input type="number" step="any" id="radarLat" placeholder="es. 45.4642" />
+            </div>
+            <div>
+              <label>Longitudine</label>
+              <input type="number" step="any" id="radarLng" placeholder="es. 9.1900" />
+            </div>
+            <div>
+              <label>Raggio ricerca (metri)</label>
+              <input type="number" id="radarRadius" value="1500" />
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="useCurrentLocationForRadar()">Usa posizione GPS attuale</button>
+            <button class="secondary" onclick="runHereRadar()">Cerca cosa c'è qui ora</button>
+          </div>
+          <div id="hereRadarResults" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NUOVA RACCOLTA -->
+      <section id="panel-nuova" class="panel">
+        <div class="card">
+          <h2>Registra una nuova raccolta sul campo</h2>
+          <form id="harvestForm" onsubmit="saveHarvest(event)">
+            <div class="row">
+              <div>
+                <label>Pianta / Specie *</label>
+                <select id="hPlantId" required onchange="onHarvestPlantChange()"></select>
+              </div>
+              <div>
+                <label>Sotto-scheda Prodotto *</label>
+                <select id="hProductId" required onchange="onHarvestProductChange()"></select>
+              </div>
+              <div>
+                <label>Data di raccolta *</label>
+                <input type="date" id="hDate" required />
+              </div>
+            </div>
+
+            <div id="inheritedProductInfo" class="inherited-box"></div>
+
+            <div class="row">
+              <div>
+                <label>Quantità (es. 250 g, 1 cestino)</label>
+                <input type="text" id="hQty" placeholder="es. 300 g" />
+              </div>
+              <div>
+                <label>Utilizzo / destinazione</label>
+                <select id="hUsage">
+                  <option value="Tisana">Tisana</option>
+                  <option value="Essiccazione">Essiccazione</option>
+                  <option value="Oleolito">Oleolito</option>
+                  <option value="Idrolato">Idrolato</option>
+                  <option value="Composta">Composta</option>
+                  <option value="Unguento">Unguento</option>
+                  <option value="Tintura / Estratto">Tintura / Estratto</option>
+                  <option value="Consumo fresco">Consumo fresco</option>
+                  <option value="Altro">Altro</option>
+                </select>
+              </div>
+              <div>
+                <label>Nome del luogo ("Trovato qui")</label>
+                <input type="text" id="hPlaceName" placeholder="es. Siepe margine bosco nord" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Latitudine GPS</label>
+                <input type="number" step="any" id="hLat" placeholder="es. 45.8123" />
+              </div>
+              <div>
+                <label>Longitudine GPS</label>
+                <input type="number" step="any" id="hLng" placeholder="es. 9.2345" />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="button" class="secondary" style="width:100%" onclick="captureHarvestGPS()">Rileva GPS ("Trovato qui")</button>
+              </div>
+            </div>
+
+            <label>Note sul campo (habitat, maturazione, stato piante)</label>
+            <textarea id="hNotes" placeholder="es. Bacche ben mature e sane, esposizione soleggiata"></textarea>
+
+            <label style="margin-top:12px;">
+              <input type="checkbox" id="hStartWork" style="width:auto; margin-right:6px;" onchange="toggleHarvestWorkBox()" />
+              Avvia subito una lavorazione con timer e pulsante Google Calendar
+            </label>
+
+            <div id="harvestWorkBox" style="display:none; background:#f8faf8; border:1px dashed #b5c4b6; padding:12px; border-radius:10px; margin-top:8px;">
+              <div class="row">
+                <div>
+                  <label>Tipo lavorazione</label>
+                  <select id="hwType">
+                    <option value="Essiccazione">Essiccazione</option>
+                    <option value="Oleolito">Oleolito</option>
+                    <option value="Idrolato">Idrolato</option>
+                    <option value="Composta">Composta</option>
+                    <option value="Unguento">Unguento</option>
+                    <option value="Tintura / Macerazione">Tintura / Macerazione</option>
+                    <option value="Filtraggio / Invasettamento">Filtraggio / Invasettamento</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Durata prevista (giorni)</label>
+                  <input type="number" id="hwDays" value="7" min="1" />
+                </div>
+              </div>
+              <label>Note / ricetta di lavorazione</label>
+              <input type="text" id="hwNotes" placeholder="es. Stendere su telaio areato all'ombra" />
+            </div>
+
+            <div class="actions" style="margin-top:14px;">
+              <button type="submit">Salva raccolta nel database</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: LAVORAZIONI IN CORSO + MODIFICA + STEP SUCCESSIVI -->
+      <section id="panel-lavorazioni" class="panel">
+        <div class="card">
+          <div class="compact-header">
+            <h2 id="workFormTitle" style="margin-bottom:0;">Avvia nuova lavorazione / timer</h2>
+            <button type="button" class="secondary small" id="cancelWorkEditBtn" style="display:none;" onclick="resetWorkForm()">Annulla modifica</button>
+          </div>
+          <form onsubmit="saveWorkForm(event)">
+            <input type="hidden" id="wEditId" value="" />
+            <input type="hidden" id="wParentWorkId" value="" />
+
+            <div id="wParentNotice" class="notice" style="display:none;"></div>
+
+            <div class="row">
+              <div>
+                <label>Ricetta / Lavorazione predefinita (opzionale)</label>
+                <select id="wRecipeId" onchange="onWorkRecipeChange()"></select>
+              </div>
+              <div>
+                <label>Pianta principale *</label>
+                <select id="wPlantId" required onchange="onWorkPlantChange()"></select>
+              </div>
+              <div>
+                <label>Sotto-scheda Prodotto</label>
+                <select id="wProductId"></select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Tipo step / lavorazione *</label>
+                <select id="wType">
+                  <option value="Oleolito">Oleolito</option>
+                  <option value="Unguento">Unguento</option>
+                  <option value="Tisana / Miscela">Tisana / Miscela</option>
+                  <option value="Essiccazione">Essiccazione</option>
+                  <option value="Filtraggio / Invasettamento">Filtraggio / Invasettamento</option>
+                  <option value="Idrolato">Idrolato</option>
+                  <option value="Composta">Composta</option>
+                  <option value="Tintura / Macerazione">Tintura / Macerazione</option>
+                </select>
+              </div>
+              <div>
+                <label>Data inizio *</label>
+                <input type="date" id="wStart" required />
+              </div>
+              <div>
+                <label>Durata (giorni) *</label>
+                <input type="number" id="wDays" value="7" min="1" required />
+              </div>
+              <div id="wStatusWrap" style="display:none;">
+                <label>Stato lavorazione</label>
+                <select id="wStatus">
+                  <option value="In corso">In corso</option>
+                  <option value="Completata">Completata</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Note / ingredienti usati / passaggio successivo</label>
+            <textarea id="wNotes" placeholder="es. Fiori freschi calendula + olio di semi in vasetto di vetro; dopo 25 gg filtrare in vetro scuro"></textarea>
+
+            <div class="actions">
+              <button type="submit" id="saveWorkBtn">Avvia lavorazione</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Lavorazioni in corso, step successivi e completate</h2>
+          <div id="worksList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RICETTE COMPONIBILI & INCROCIATE -->
+      <section id="panel-ricette" class="panel">
+        <div class="card">
+          <div class="toolbar-box">
+            <div>
+              <h2 style="margin-bottom:2px;">🧪 Schede Ricetta & Lavorazione (<span id="recipesCount">0</span>)</h2>
+              <div class="muted">Combina più piante/sotto-schede, preparati già pronti (es. oleoliti in un unguento) e occorrente/contenitori.</div>
+            </div>
+            <button type="button" onclick="openRecipeForm()">+ Nuova Scheda Ricetta</button>
+          </div>
+
+          <div id="recipeFormDrawer" class="drawer-box" style="display:none;">
+            <div class="compact-header">
+              <h3 id="recipeFormTitle">Nuova Scheda Ricetta / Lavorazione</h3>
+              <button type="button" class="secondary small" onclick="closeRecipeForm()">Chiudi</button>
+            </div>
+            <form onsubmit="saveRecipeForm(event)">
+              <input type="hidden" id="rEditId" value="" />
+              <div class="row">
+                <div>
+                  <label>Nome ricetta / lavorazione *</label>
+                  <input type="text" id="rTitle" required placeholder="es. Oleolito di calendula / Unguento di calendula / Tisana rilassante" />
+                </div>
+                <div>
+                  <label>Categoria</label>
+                  <select id="rCategory">
+                    <option value="Oleolito">Oleolito</option>
+                    <option value="Unguento">Unguento</option>
+                    <option value="Tisana">Tisana</option>
+                    <option value="Tintura / Estratto">Tintura / Estratto</option>
+                    <option value="Idrolato / Composta">Idrolato / Composta</option>
+                    <option value="Altro preparato">Altro preparato</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Fase / Lavorazione iniziale</label>
+                  <input type="text" id="rWorkType" value="Macerazione" placeholder="es. Macerazione / Infusione / Fusione" />
+                </div>
+                <div>
+                  <label>Durata tipica (giorni)</label>
+                  <input type="number" id="rDays" min="1" value="21" />
+                </div>
+              </div>
+
+              <label>Descrizione / scopo della ricetta</label>
+              <textarea id="rDesc" placeholder="es. Macerazione dei fiori freschi in olio base, poi filtraggio in vetro scuro e successivo impiego per unguento."></textarea>
+
+              <div style="margin-top:12px;">
+                <div class="compact-header">
+                  <label style="margin:0;">Ingredienti, preparati incrociati e occorrente</label>
+                  <button type="button" class="secondary small" onclick="addIngredientRow()">+ Aggiungi riga ingrediente / occorrente</button>
+                </div>
+                <div id="recipeIngredientsBuilder"></div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Contenitori e occorrente (vetro, filtri, bilancia...)</label>
+                  <input type="text" id="rEquipment" placeholder="es. Vasetto di vetro, garza/colino, contenitore di vetro oscurato" />
+                </div>
+                <div>
+                  <label>Step successivo suggerito (es. Filtraggio o Unguento)</label>
+                  <input type="text" id="rNextStep" placeholder="es. Filtrare dopo tot giorni e mettere in vetro scuro -> Unguento" />
+                </div>
+              </div>
+
+              <label>Procedimento e note di lavorazione</label>
+              <textarea id="rNotes" placeholder="es. Riempire il vasetto, coprire con olio, macerare, filtrare in vetro scuro; se usato per unguento unire altri oleoliti e cera."></textarea>
+
+              <div class="actions">
+                <button type="submit" id="saveRecipeBtn">Salva Scheda Ricetta</button>
+                <button type="button" class="secondary" onclick="closeRecipeForm()">Annulla</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="recipesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PIANTE & SOTTO-SCHEDE PRODOTTO -->
+      <section id="panel-piante" class="panel">
+        <div class="card">
+          <div class="toolbar-box">
+            <div>
+              <h2 style="margin-bottom:2px;">Piante & Sotto-schede (<span id="plantCount">0</span> piante)</h2>
+              <div class="muted">Lista essenziale con ricerca rapida, modifica schede e fino a 3 foto per pianta o prodotto.</div>
+            </div>
+            <div class="actions" style="margin-top:0;">
+              <button type="button" onclick="openPlantForm()">+ Nuova Scheda Madre Pianta</button>
+              <button type="button" class="secondary" onclick="openProductForm()">+ Aggiungi Sotto-scheda Prodotto</button>
+              <button type="button" class="secondary small" onclick="seedBiancospinoExample()">+ Esempio Biancospino</button>
+            </div>
+          </div>
+
+          <div class="toolbar-box">
+            <div class="search-wrap">
+              <input type="search" id="plantSearch" oninput="renderPlants()" placeholder="Cerca per nome comune, nome scientifico, parte o mese (es. biancospino, bacche, ott)..." />
+            </div>
+            <button type="button" class="secondary small" onclick="toggleAllPlantsExpand()">Espandi / Chiudi tutte</button>
+          </div>
+
+          <div id="plantFormDrawer" class="drawer-box" style="display:none;">
+            <div class="compact-header">
+              <h3 id="plantFormTitle">Nuova Scheda Madre Pianta</h3>
+              <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
+            </div>
+            <form onsubmit="savePlantForm(event)">
+              <input type="hidden" id="pEditId" value="" />
+              <div class="row">
+                <div>
+                  <label>Nome comune *</label>
+                  <input type="text" id="pCommon" required placeholder="es. Biancospino" />
+                </div>
+                <div>
+                  <label>Nome scientifico</label>
+                  <input type="text" id="pScientific" placeholder="es. Crataegus monogyna" />
+                </div>
+                <div>
+                  <label>Famiglia botanica</label>
+                  <input type="text" id="pFamily" placeholder="es. Rosaceae" />
+                </div>
+              </div>
+
+              <div id="pExistingPhotosBox" style="margin-top:8px;"></div>
+
+              <div class="row">
+                <div>
+                  <label>Carica foto dal dispositivo (max 3 totali)</label>
+                  <input type="file" id="pPhotoFiles" accept="image/*" multiple />
+                </div>
+                <div>
+                  <label>Oppure aggiungi link foto (opzionale)</label>
+                  <input type="url" id="pPhotoUrl" placeholder="https://..." />
+                </div>
+              </div>
+
+              <label>Descrizione generale e habitat</label>
+              <textarea id="pDesc" placeholder="es. Arbusto spinoso di siepi e margini boschivi..."></textarea>
+              <label>Avvertenze generali sulla specie</label>
+              <input type="text" id="pGeneralNotes" placeholder="es. Distinguere con sicurezza dai sosia..." />
+              <div class="actions">
+                <button type="submit" id="savePlantBtn">Salva Scheda Pianta</button>
+                <button type="button" class="secondary" onclick="closeDrawers()">Annulla</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="productFormDrawer" class="drawer-box" style="display:none;">
+            <div class="compact-header">
+              <h3 id="productFormTitle">Aggiungi Sotto-scheda Prodotto a una Pianta</h3>
+              <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
+            </div>
+            <form onsubmit="saveProductForm(event)">
+              <input type="hidden" id="ppEditId" value="" />
+              <div class="row">
+                <div>
+                  <label>Pianta madre *</label>
+                  <select id="ppPlantId" required></select>
+                </div>
+                <div>
+                  <label>Nome sotto-scheda prodotto *</label>
+                  <input type="text" id="ppName" required placeholder="es. Bacche / Foglie / Fiori / Corteccia" />
+                </div>
+              </div>
+
+              <div id="ppExistingPhotosBox" style="margin-top:8px;"></div>
+
+              <div class="row">
+                <div>
+                  <label>Mesi raccolta (numeri 1-12 separati da virgola)</label>
+                  <input type="text" id="ppMonths" placeholder="es. 9,10,11" />
+                </div>
+                <div>
+                  <label>Utilizzo tipico</label>
+                  <input type="text" id="ppUsage" placeholder="es. Composta / Tisana / Tintura" />
+                </div>
+                <div>
+                  <label>Carica foto prodotto (max 3 totali)</label>
+                  <input type="file" id="ppPhotoFiles" accept="image/*" multiple />
+                </div>
+              </div>
+
+              <label>Attrezzi e raccoglitori consigliati</label>
+              <input type="text" id="ppTools" placeholder="es. Guanti per spine, forbici, cestino rigido" />
+
+              <label>Consigli pratici di raccolta</label>
+              <input type="text" id="ppTips" placeholder="es. Raccogliere bacche mature e sode dopo le prime frescure" />
+
+              <div class="row">
+                <div>
+                  <label>Lavorazione tipica suggerita</label>
+                  <select id="ppWorkType">
+                    <option value="">Nessuna predefinita</option>
+                    <option value="Essiccazione">Essiccazione</option>
+                    <option value="Oleolito">Oleolito</option>
+                    <option value="Idrolato">Idrolato</option>
+                    <option value="Composta">Composta</option>
+                    <option value="Unguento">Unguento</option>
+                    <option value="Tintura / Macerazione">Tintura / Macerazione</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Durata tipica lavorazione (giorni)</label>
+                  <input type="number" id="ppWorkDays" min="1" placeholder="es. 7" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Benefici e proprietà</label>
+                  <textarea id="ppBenefits" placeholder="es. Tradizionalmente impiegato per infusi..."></textarea>
+                </div>
+                <div>
+                  <label>Controindicazioni specifiche</label>
+                  <textarea id="ppContra" placeholder="es. Evitare i semi interni nelle preparazioni..."></textarea>
+                </div>
+              </div>
+
+              <label>Ricette e note di trasformazione</label>
+              <textarea id="ppRecipes" placeholder="es. Essiccazione lenta a max 40°C o composta passata al setaccio."></textarea>
+
+              <div class="actions">
+                <button type="submit" id="saveProductBtn">Salva Sotto-scheda Prodotto</button>
+                <button type="button" class="secondary" onclick="closeDrawers()">Annulla</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="plantsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: FEED & STORICO -->
+      <section id="panel-storico" class="panel">
+        <div class="card">
+          <h2>Stime e confronto annuale per Pianta / Prodotto</h2>
+          <div id="estimatesList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Feed raccolte e log operatori</h2>
+          <div id="feedList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: PAGINA DEDICATA UTENTE & STRUMENTI -->
+      <section id="panel-profilo" class="panel">
+        <div class="card">
+          <h2>👤 Profilo Operatore & Utilità</h2>
+          <div id="profileDetailsBox" class="inherited-box"></div>
+          <div class="actions" style="margin-top:14px;">
+            <button type="button" onclick="refreshAllData(); showToast('Dati aggiornati dal cloud')">🔄 Aggiorna dati dal cloud</button>
+            <button type="button" class="secondary" onclick="exportBackupJSON()">💾 Scarica Backup JSON</button>
+            <button type="button" class="secondary" id="profileAdminJumpBtn" style="display:none;" onclick="switchTab('admin')">🔐 Gestione Operatori</button>
+            <button type="button" class="danger" onclick="logout()">🚪 Esci dall'account</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: GESTIONE OPERATORI (SOLO SUPER ADMIN) -->
+      <section id="panel-admin" class="panel">
+        <div class="card">
+          <h2>Gestione Operatori Autorizzati (Super Admin)</h2>
+          <p class="muted">Aggiungi o abilita le email che possono accedere al database condiviso.</p>
+          <form onsubmit="saveOperatorUser(event)">
+            <div class="row">
+              <div>
+                <label>Email operatore *</label>
+                <input type="email" id="admEmail" required placeholder="amico@esempio.it" />
+              </div>
+              <div>
+                <label>Nome operatore *</label>
+                <input type="text" id="admName" required placeholder="es. Giulia" />
+              </div>
+              <div>
+                <label>Ruolo</label>
+                <select id="admRole">
+                  <option value="operator">Operatore</option>
+                  <option value="super_admin">Super Admin</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit">Aggiungi / Aggiorna Operatore</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Elenco email abilitate</h2>
+          <div id="operatorsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://ptzrwuqqnvkubqdklvhn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_FNQRdyGMpnsDLo1S3svpAg_SCf25hyy";
+    const PHOTO_BUCKET = "plant-photos";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const MONTH_NAMES = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+
+    let currentSession = null;
+    let currentOperator = null;
+    let expandedPlants = {};
+    let expandAllState = false;
+    let draftPlantPhotos = [];
+    let draftProductPhotos = [];
+    let draftIngredients = [];
+    let state = {
+      plants: [],
+      products: [],
+      harvests: [],
+      works: [],
+      recipes: [],
+      operators: []
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function toggleMobileMenu() {
+      const nav = document.getElementById("mainNav");
+      nav.classList.toggle("open");
+    }
+
+    function closeMobileMenu() {
+      const nav = document.getElementById("mainNav");
+      if (nav) nav.classList.remove("open");
+    }
+
+    function parsePhotoList(rawValue, fallbackSingleUrl) {
+      const list = [];
+      if (Array.isArray(rawValue)) {
+        rawValue.forEach(u => { if (typeof u === "string" && u.trim()) list.push(u.trim()); });
+      } else if (typeof rawValue === "string" && rawValue.trim()) {
+        const trimmed = rawValue.trim();
+        if (trimmed.startsWith("[")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(u => { if (typeof u === "string" && u.trim()) list.push(u.trim()); });
+            }
+          } catch (_) {
+            list.push(trimmed);
+          }
+        } else {
+          trimmed.split(/[
+,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
+        }
+      }
+      if (fallbackSingleUrl && typeof fallbackSingleUrl === "string" && fallbackSingleUrl.trim()) {
+        if (!list.includes(fallbackSingleUrl.trim())) list.unshift(fallbackSingleUrl.trim());
+      }
+      return [...new Set(list)].slice(0, 3);
+    }
+
+    function parseIngredients(rawJson) {
+      if (!rawJson) return [];
+      if (Array.isArray(rawJson)) return rawJson;
+      try {
+        const parsed = JSON.parse(rawJson);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function renderDraftPhotos(targetBoxId, photosArray, removeFnName) {
+      const box = document.getElementById(targetBoxId);
+      if (!box) return;
+      if (!photosArray.length) {
+        box.innerHTML = `<div class="muted">Nessuna foto allegata al momento (massimo 3).</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="muted">Foto attuali (${photosArray.length}/3):</div>
+        <div class="photo-strip">
+          ${photosArray.map((u, idx) => `
+            <div class="photo-thumb-box">
+              <img src="${escapeHtml(u)}" alt="Foto ${idx + 1}" class="photo-thumb" />
+              <button type="button" class="danger small" onclick="${removeFnName}(${idx})">Rimuovi</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function removeDraftPlantPhoto(idx) {
+      draftPlantPhotos.splice(idx, 1);
+      renderDraftPhotos("pExistingPhotosBox", draftPlantPhotos, "removeDraftPlantPhoto");
+    }
+
+    function removeDraftProductPhoto(idx) {
+      draftProductPhotos.splice(idx, 1);
+      renderDraftPhotos("ppExistingPhotosBox", draftProductPhotos, "removeDraftProductPhoto");
+    }
+
+    function compressImageToJpegBlob(file, maxSide = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("Impossibile comprimere l'immagine"));
+          }, "image/jpeg", quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("File immagine non valido"));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function uploadPhotos(fileList, folderPrefix, extraUrl, existingUrls = []) {
+      const urls = [...existingUrls].slice(0, 3);
+      if (extraUrl && extraUrl.trim() && urls.length < 3 && !urls.includes(extraUrl.trim())) {
+        urls.push(extraUrl.trim());
+      }
+      const files = Array.from(fileList || []);
+      for (let i = 0; i < files.length; i++) {
+        if (urls.length >= 3) break;
+        const compressed = await compressImageToJpegBlob(files[i]);
+        const fileName = `${folderPrefix}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error: upErr } = await sb.storage
+          .from(PHOTO_BUCKET)
+          .upload(fileName, compressed, { contentType: "image/jpeg", upsert: false });
+        if (upErr) {
+          throw new Error(`Caricamento foto non riuscito (verifica bucket "${PHOTO_BUCKET}"): ${upErr.message}`);
+        }
+        const { data: pubData } = sb.storage.from(PHOTO_BUCKET).getPublicUrl(fileName);
+        if (pubData && pubData.publicUrl && !urls.includes(pubData.publicUrl)) {
+          urls.push(pubData.publicUrl);
+        }
+      }
+      return urls.slice(0, 3);
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() + Number(days || 0));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function daysRemaining(endDateStr) {
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const end = new Date(endDateStr + "T12:00:00");
+      return Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatGoogleCalendarUrl(title, dateStr, details) {
+      const clean = dateStr.replaceAll("-", "");
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: title,
+        dates: `${clean}/${clean}`,
+        details: details || "Promemoria generato da Diario Raccolta Vegetali"
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = v => v * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function dayOfYearDiff(dateStrA, dateStrB) {
+      const toDay = s => {
+        const d = new Date(s + "T12:00:00");
+        const start = new Date(d.getFullYear(), 0, 0);
+        return Math.floor((d - start) / 86400000);
+      };
+      const diff = Math.abs(toDay(dateStrA) - toDay(dateStrB));
+      return Math.min(diff, 365 - diff);
+    }
+
+    async function loginWithPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginPasswordBtn");
+      const msgBox = document.getElementById("authMessage");
+      btn.disabled = true;
+      msgBox.innerHTML = `<p class="muted">Accesso in corso...</p>`;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+
+      if (error) {
+        msgBox.innerHTML = `<div class="notice">Accesso non riuscito: ${escapeHtml(error.message)}</div>`;
+      } else {
+        msgBox.innerHTML = "";
+        await checkSession();
+      }
+    }
+
+    async function sendMagicLink() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const btn = document.getElementById("magicLinkBtn");
+      const msgBox = document.getElementById("authMessage");
+      if (!email) {
+        msgBox.innerHTML = `<div class="notice">Inserisci prima la tua email.</div>`;
+        return;
+      }
+      btn.disabled = true;
+      msgBox.innerHTML = `<p class="muted">Invio link via email...</p>`;
+
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: redirectTo }
+      });
+
+      btn.disabled = false;
+      if (error) {
+        msgBox.innerHTML = `<div class="notice">Errore invio email: ${escapeHtml(error.message)}</div>`;
+      } else {
+        msgBox.innerHTML = `<div class="inherited-box">Link inviato a <strong>${escapeHtml(email)}</strong>. Controlla posta o spam.</div>`;
+      }
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentSession = session;
+
+      if (!session || !session.user) {
+        document.getElementById("authScreen").style.display = "block";
+        document.getElementById("unauthorizedScreen").style.display = "none";
+        document.getElementById("appShell").style.display = "none";
+        document.getElementById("hamburgerBtn").style.display = "none";
+        return;
+      }
+
+      const email = session.user.email.toLowerCase();
+      const { data: opRow, error } = await sb
+        .from("authorized_users")
+        .select("*")
+        .ilike("email", email)
+        .maybeSingle();
+
+      if (error || !opRow || !opRow.active) {
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("unauthorizedScreen").style.display = "block";
+        document.getElementById("appShell").style.display = "none";
+        document.getElementById("hamburgerBtn").style.display = "none";
+        document.getElementById("unauthEmail").textContent = email;
+        return;
+      }
+
+      currentOperator = opRow;
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("unauthorizedScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("hamburgerBtn").style.display = "";
+
+      const isAdmin = opRow.role === "super_admin";
+      document.getElementById("adminTabBtn").style.display = isAdmin ? "" : "none";
+      document.getElementById("profileAdminJumpBtn").style.display = isAdmin ? "inline-block" : "none";
+
+      renderProfile();
+      await refreshAllData();
+    }
+
+    async function logout() {
+      closeMobileMenu();
+      await sb.auth.signOut();
+      currentSession = null;
+      currentOperator = null;
+      checkSession();
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (Boolean(session) !== Boolean(currentSession)) {
+        checkSession();
+      }
+    });
+
+    async function refreshAllData() {
+      const [plantsRes, productsRes, harvestsRes, worksRes, recipesRes] = await Promise.all([
+        sb.from("plants").select("*").order("common_name", { ascending: true }),
+        sb.from("plant_products").select("*").order("product_name", { ascending: true }),
+        sb.from("harvests").select("*").order("harvest_date", { ascending: false }).order("created_at", { ascending: false }),
+        sb.from("works").select("*").order("created_at", { ascending: false }),
+        sb.from("recipes").select("*").order("title", { ascending: true })
+      ]);
+
+      if (plantsRes.error) showToast("Errore caricamento piante: " + plantsRes.error.message);
+
+      state.plants = plantsRes.data || [];
+      state.products = productsRes.data || [];
+      state.harvests = harvestsRes.data || [];
+      state.works = worksRes.data || [];
+      state.recipes = recipesRes.error ? [] : (recipesRes.data || []);
+
+      if (currentOperator && currentOperator.role === "super_admin") {
+        const opsRes = await sb.from("authorized_users").select("*").order("created_at", { ascending: true });
+        state.operators = opsRes.data || [];
+      }
+
+      renderAll();
+    }
+
+    function getPlantById(id) {
+      return state.plants.find(p => p.id === id) || { common_name: "Pianta non trovata" };
+    }
+
+    function getProductsForPlant(plantId) {
+      return state.products.filter(pr => pr.plant_id === plantId);
+    }
+
+    function switchTab(tabName) {
+      closeMobileMenu();
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("panel-" + tabName);
+      if (target) target.classList.add("active");
+    }
+
+    function getIngredientLabel(item) {
+      if (item.source_type === "product") {
+        const prod = state.products.find(x => x.id === item.ref_id);
+        if (prod) {
+          const pl = getPlantById(prod.plant_id);
+          return `${pl.common_name} — ${prod.product_name}`;
+        }
+      }
+      if (item.source_type === "recipe") {
+        const rec = state.recipes.find(r => r.id === item.ref_id);
+        if (rec) return `Preparato/Ricetta: ${rec.title}`;
+      }
+      return item.custom_name || "Ingrediente / occorrente";
+    }
+
+    function renderIngredientBuilder() {
+      const box = document.getElementById("recipeIngredientsBuilder");
+      if (!box) return;
+      if (!draftIngredients.length) {
+        box.innerHTML = `<div class="muted" style="margin-top:6px;">Nessuna riga ancora aggiunta. Clicca <strong>+ Aggiungi riga ingrediente / occorrente</strong>.</div>`;
+        return;
+      }
+
+      const prodOptions = state.products.map(pr => {
+        const pl = getPlantById(pr.plant_id);
+        return `<option value="${pr.id}">${escapeHtml(pl.common_name)} -> ${escapeHtml(pr.product_name)}</option>`;
+      }).join("");
+
+      const editRecipeId = document.getElementById("rEditId")?.value || "";
+      const recOptions = state.recipes
+        .filter(r => r.id !== editRecipeId)
+        .map(r => `<option value="${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.category || "Preparato")})</option>`)
+        .join("");
+
+      box.innerHTML = draftIngredients.map((ing, idx) => {
+        const st = ing.source_type || "custom";
+        return `
+          <div class="ing-row-box">
+            <div class="row">
+              <div>
+                <label style="margin-top:0;">Tipo voce</label>
+                <select onchange="onIngredientTypeChange(${idx}, this.value)">
+                  <option value="product" ${st === "product" ? "selected" : ""}>Pianta / Sotto-scheda</option>
+                  <option value="recipe" ${st === "recipe" ? "selected" : ""}>Preparato / Ricetta</option>
+                  <option value="custom" ${st === "custom" ? "selected" : ""}>Ingrediente / Occorrente</option>
+                </select>
+              </div>
+              <div style="flex:2 1 200px;">
+                <label style="margin-top:0;">Voce selezionata o nome libero</label>
+                ${st === "product" ? `
+                  <select onchange="updateIngredientField(${idx}, 'ref_id', this.value)">
+                    <option value="">-- Scegli pianta / prodotto --</option>
+                    ${prodOptions}
+                  </select>
+                ` : st === "recipe" ? `
+                  <select onchange="updateIngredientField(${idx}, 'ref_id', this.value)">
+                    <option value="">-- Scegli ricetta / preparato pronto --</option>
+                    ${recOptions}
+                  </select>
+                ` : `
+                  <input type="text" value="${escapeHtml(ing.custom_name || "")}" placeholder="es. Olio di semi / Vasetto vetro / Vetro scuro" oninput="updateIngredientField(${idx}, 'custom_name', this.value)" />
+                `}
+              </div>
+              <div>
+                <label style="margin-top:0;">Quantità / stato</label>
+                <input type="text" value="${escapeHtml(ing.qty || "")}" placeholder="es. 100 g freschi / 20 g essiccati / 1 pz" oninput="updateIngredientField(${idx}, 'qty', this.value)" />
+              </div>
+              <div style="flex:0 0 auto; display:flex; align-items:flex-end;">
+                <button type="button" class="danger small" onclick="removeIngredientRow(${idx})">Rimuovi</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const rowBoxes = box.querySelectorAll(".ing-row-box");
+      draftIngredients.forEach((ing, idx) => {
+        if ((ing.source_type === "product" || ing.source_type === "recipe") && rowBoxes[idx]) {
+          const sel = rowBoxes[idx].querySelectorAll("select")[1];
+          if (sel && ing.ref_id) sel.value = ing.ref_id;
+        }
+      });
+    }
+
+    function addIngredientRow(defaultType = "product") {
+      const firstProd = state.products[0]?.id || "";
+      const firstRec = state.recipes[0]?.id || "";
+      draftIngredients.push({
+        source_type: defaultType,
+        ref_id: defaultType === "product" ? firstProd : (defaultType === "recipe" ? firstRec : ""),
+        custom_name: "",
+        qty: ""
+      });
+      renderIngredientBuilder();
+    }
+
+    function onIngredientTypeChange(idx, newType) {
+      draftIngredients[idx].source_type = newType;
+      draftIngredients[idx].ref_id = newType === "product"
+        ? (state.products[0]?.id || "")
+        : (newType === "recipe" ? (state.recipes[0]?.id || "") : "");
+      renderIngredientBuilder();
+    }
+
+    function updateIngredientField(idx, field, val) {
+      draftIngredients[idx][field] = val;
+    }
+
+    function removeIngredientRow(idx) {
+      draftIngredients.splice(idx, 1);
+      renderIngredientBuilder();
+    }
+
+    function openRecipeForm(recipeToEdit = null) {
+      document.getElementById("recipeFormDrawer").style.display = "block";
+      if (recipeToEdit) {
+        document.getElementById("recipeFormTitle").textContent = `Modifica Ricetta — ${recipeToEdit.title}`;
+        document.getElementById("saveRecipeBtn").textContent = "Salva modifiche ricetta";
+        document.getElementById("rEditId").value = recipeToEdit.id;
+        document.getElementById("rTitle").value = recipeToEdit.title || "";
+        document.getElementById("rCategory").value = recipeToEdit.category || "Altro preparato";
+        document.getElementById("rWorkType").value = recipeToEdit.work_type || "Macerazione";
+        document.getElementById("rDays").value = recipeToEdit.default_days || 7;
+        document.getElementById("rDesc").value = recipeToEdit.description || "";
+        document.getElementById("rEquipment").value = recipeToEdit.equipment || "";
+        document.getElementById("rNextStep").value = recipeToEdit.next_step_hint || "";
+        document.getElementById("rNotes").value = recipeToEdit.notes || "";
+        draftIngredients = parseIngredients(recipeToEdit.ingredients_json);
+      } else {
+        document.getElementById("recipeFormTitle").textContent = "Nuova Scheda Ricetta / Lavorazione";
+        document.getElementById("saveRecipeBtn").textContent = "Salva Scheda Ricetta";
+        document.getElementById("rEditId").value = "";
+        document.getElementById("rTitle").value = "";
+        document.getElementById("rCategory").value = "Oleolito";
+        document.getElementById("rWorkType").value = "Macerazione";
+        document.getElementById("rDays").value = 21;
+        document.getElementById("rDesc").value = "";
+        document.getElementById("rEquipment").value = "";
+        document.getElementById("rNextStep").value = "";
+        document.getElementById("rNotes").value = "";
+        draftIngredients = [{ source_type: "product", ref_id: state.products[0]?.id || "", custom_name: "", qty: "" }];
+      }
+      renderIngredientBuilder();
+      document.getElementById("rTitle").focus();
+    }
+
+    function openEditRecipe(recipeId) {
+      const rec = state.recipes.find(r => r.id === recipeId);
+      if (rec) openRecipeForm(rec);
+    }
+
+    function closeRecipeForm() {
+      document.getElementById("recipeFormDrawer").style.display = "none";
+      draftIngredients = [];
+    }
+
+    async function saveRecipeForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("rEditId").value;
+      const cleanIngredients = draftIngredients.filter(item => {
+        if (item.source_type === "custom") return Boolean((item.custom_name || "").trim());
+        return Boolean(item.ref_id);
+      });
+
+      const payload = {
+        title: document.getElementById("rTitle").value.trim(),
+        category: document.getElementById("rCategory").value,
+        description: document.getElementById("rDesc").value.trim() || null,
+        ingredients_json: JSON.stringify(cleanIngredients),
+        equipment: document.getElementById("rEquipment").value.trim() || null,
+        work_type: document.getElementById("rWorkType").value.trim() || "Lavorazione",
+        default_days: Number(document.getElementById("rDays").value || 7),
+        next_step_hint: document.getElementById("rNextStep").value.trim() || null,
+        notes: document.getElementById("rNotes").value.trim() || null,
+        updated_by: currentOperator.display_name
+      };
+
+      let res;
+      if (editId) {
+        res = await sb.from("recipes").update(payload).eq("id", editId);
+      } else {
+        payload.created_by = currentOperator.display_name;
+        res = await sb.from("recipes").insert(payload);
+      }
+
+      if (res.error) {
+        showToast("Errore salvataggio ricetta (verifica tabella recipes): " + res.error.message);
+        return;
+      }
+
+      closeRecipeForm();
+      await refreshAllData();
+      showToast(editId ? "Ricetta aggiornata" : "Ricetta salvata");
+    }
+
+    function startWorkFromRecipe(recipeId) {
+      const rec = state.recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+      switchTab("lavorazioni");
+      resetWorkForm();
+      document.getElementById("wRecipeId").value = rec.id;
+
+      const ings = parseIngredients(rec.ingredients_json);
+      const firstProdIng = ings.find(x => x.source_type === "product" && x.ref_id);
+      if (firstProdIng) {
+        const prod = state.products.find(p => p.id === firstProdIng.ref_id);
+        if (prod) {
+          document.getElementById("wPlantId").value = prod.plant_id;
+          onWorkPlantChange();
+          document.getElementById("wProductId").value = prod.id;
+        }
+      }
+
+      const mappedType = ["Oleolito", "Unguento", "Tisana / Miscela", "Essiccazione", "Filtraggio / Invasettamento", "Idrolato", "Composta", "Tintura / Macerazione"]
+        .find(t => t.toLowerCase() === String(rec.work_type || "").toLowerCase());
+      if (mappedType) document.getElementById("wType").value = mappedType;
+
+      document.getElementById("wDays").value = rec.default_days || 7;
+      const ingSummary = ings.map(i => `${getIngredientLabel(i)}${i.qty ? " (" + i.qty + ")" : ""}`).join(", ");
+      document.getElementById("wNotes").value = [
+        `Ricetta: ${rec.title}`,
+        ingSummary ? `Ingredienti/occorrente: ${ingSummary}` : "",
+        rec.equipment ? `Contenitori/attrezzi: ${rec.equipment}` : "",
+        rec.next_step_hint ? `Step successivo: ${rec.next_step_hint}` : ""
+      ].filter(Boolean).join(" | ");
+
+      document.getElementById("wNotes").focus();
+      showToast(`Impostata lavorazione da ricetta "${rec.title}"`);
+    }
+
+    function renderRecipes() {
+      document.getElementById("homeRecipesCount").textContent = `${state.recipes.length} ${state.recipes.length === 1 ? "ricetta" : "ricette"}`;
+      document.getElementById("recipesCount").textContent = state.recipes.length;
+      const el = document.getElementById("recipesList");
+      if (!el) return;
+
+      if (!state.recipes.length) {
+        el.innerHTML = `<p class="muted">Nessuna ricetta salvata ancora. Clicca su <strong>+ Nuova Scheda Ricetta</strong> per creare ad esempio un <em>Oleolito di calendula</em>, un <em>Unguento</em> o una <em>Tisana rilassante</em>.</p>`;
+        return;
+      }
+
+      el.innerHTML = state.recipes.map(r => {
+        const ings = parseIngredients(r.ingredients_json);
+        const ingHtml = ings.length
+          ? `<ul style="margin:6px 0 8px; padding-left:18px;">${ings.map(i => `<li><strong>${escapeHtml(getIngredientLabel(i))}</strong>${i.qty ? ` — <span class="muted">${escapeHtml(i.qty)}</span>` : ""}</li>`).join("")}</ul>`
+          : `<div class="muted">Nessun ingrediente strutturato elencato.</div>`;
+
+        return `
+          <div class="item-row">
+            <div class="compact-header">
+              <div>
+                <strong style="font-size:1.03rem;">${escapeHtml(r.title)}</strong>
+                <span class="badge">${escapeHtml(r.category || "Preparato")}</span>
+                <span class="badge warn">${escapeHtml(r.work_type || "Lavorazione")} • ${r.default_days || 7} gg</span>
+              </div>
+              <div class="actions" style="margin-top:0;">
+                <button type="button" class="accent small" onclick="startWorkFromRecipe('${r.id}')">▶ Avvia lavorazione</button>
+                <button type="button" class="secondary small" onclick="openEditRecipe('${r.id}')">Modifica</button>
+              </div>
+            </div>
+            ${r.description ? `<div style="margin-top:6px;">${escapeHtml(r.description)}</div>` : ""}
+            <div style="margin-top:6px;"><strong class="muted">Componenti & ingredienti:</strong>${ingHtml}</div>
+            ${r.equipment ? `<div class="muted"><strong>Occorrente / contenitori:</strong> ${escapeHtml(r.equipment)}</div>` : ""}
+            ${r.next_step_hint ? `<div class="muted"><strong>Step successivo:</strong> ${escapeHtml(r.next_step_hint)}</div>` : ""}
+            ${r.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(r.notes)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openPlantForm(plantToEdit = null) {
+      document.getElementById("productFormDrawer").style.display = "none";
+      document.getElementById("plantFormDrawer").style.display = "block";
+      document.getElementById("pPhotoFiles").value = "";
+      document.getElementById("pPhotoUrl").value = "";
+
+      if (plantToEdit) {
+        document.getElementById("plantFormTitle").textContent = `Modifica Scheda Pianta — ${plantToEdit.common_name}`;
+        document.getElementById("savePlantBtn").textContent = "Salva modifiche pianta";
+        document.getElementById("pEditId").value = plantToEdit.id;
+        document.getElementById("pCommon").value = plantToEdit.common_name || "";
+        document.getElementById("pScientific").value = plantToEdit.scientific_name || "";
+        document.getElementById("pFamily").value = plantToEdit.family || "";
+        document.getElementById("pDesc").value = plantToEdit.description || "";
+        document.getElementById("pGeneralNotes").value = plantToEdit.general_notes || "";
+        draftPlantPhotos = parsePhotoList(plantToEdit.photos_json, plantToEdit.photo_url);
+      } else {
+        document.getElementById("plantFormTitle").textContent = "Nuova Scheda Madre Pianta";
+        document.getElementById("savePlantBtn").textContent = "Salva Scheda Pianta";
+        document.getElementById("pEditId").value = "";
+        document.getElementById("pCommon").value = "";
+        document.getElementById("pScientific").value = "";
+        document.getElementById("pFamily").value = "";
+        document.getElementById("pDesc").value = "";
+        document.getElementById("pGeneralNotes").value = "";
+        draftPlantPhotos = [];
+      }
+
+      renderDraftPhotos("pExistingPhotosBox", draftPlantPhotos, "removeDraftPlantPhoto");
+      document.getElementById("pCommon").focus();
+    }
+
+    function openEditPlant(plantId) {
+      const plant = state.plants.find(p => p.id === plantId);
+      if (plant) openPlantForm(plant);
+    }
+
+    function openProductForm(preselectedPlantId = "", productToEdit = null) {
+      populatePlantSelects();
+      document.getElementById("plantFormDrawer").style.display = "none";
+      document.getElementById("productFormDrawer").style.display = "block";
+      document.getElementById("ppPhotoFiles").value = "";
+
+      if (productToEdit) {
+        document.getElementById("productFormTitle").textContent = `Modifica Sotto-scheda — ${productToEdit.product_name}`;
+        document.getElementById("saveProductBtn").textContent = "Salva modifiche sotto-scheda";
+        document.getElementById("ppEditId").value = productToEdit.id;
+        document.getElementById("ppPlantId").value = productToEdit.plant_id;
+        document.getElementById("ppName").value = productToEdit.product_name || "";
+        document.getElementById("ppMonths").value = (productToEdit.months || []).join(",");
+        document.getElementById("ppUsage").value = productToEdit.default_usage || "";
+        document.getElementById("ppTools").value = productToEdit.tools || "";
+        document.getElementById("ppTips").value = productToEdit.tips || "";
+        document.getElementById("ppWorkType").value = productToEdit.default_work_type || "";
+        document.getElementById("ppWorkDays").value = productToEdit.default_work_days || "";
+        document.getElementById("ppBenefits").value = productToEdit.benefits || "";
+        document.getElementById("ppContra").value = productToEdit.contraindications || "";
+        document.getElementById("ppRecipes").value = productToEdit.recipes || "";
+        draftProductPhotos = parsePhotoList(productToEdit.photos_json, "");
+      } else {
+        document.getElementById("productFormTitle").textContent = "Aggiungi Sotto-scheda Prodotto a una Pianta";
+        document.getElementById("saveProductBtn").textContent = "Salva Sotto-scheda Prodotto";
+        document.getElementById("ppEditId").value = "";
+        if (preselectedPlantId) document.getElementById("ppPlantId").value = preselectedPlantId;
+        document.getElementById("ppName").value = "";
+        document.getElementById("ppMonths").value = "";
+        document.getElementById("ppUsage").value = "";
+        document.getElementById("ppTools").value = "";
+        document.getElementById("ppTips").value = "";
+        document.getElementById("ppWorkType").value = "";
+        document.getElementById("ppWorkDays").value = "";
+        document.getElementById("ppBenefits").value = "";
+        document.getElementById("ppContra").value = "";
+        document.getElementById("ppRecipes").value = "";
+        draftProductPhotos = [];
+      }
+
+      renderDraftPhotos("ppExistingPhotosBox", draftProductPhotos, "removeDraftProductPhoto");
+      document.getElementById("ppName").focus();
+    }
+
+    function openEditProduct(productId) {
+      const prod = state.products.find(x => x.id === productId);
+      if (prod) {
+        expandedPlants[prod.plant_id] = true;
+        openProductForm(prod.plant_id, prod);
+      }
+    }
+
+    function closeDrawers() {
+      document.getElementById("plantFormDrawer").style.display = "none";
+      document.getElementById("productFormDrawer").style.display = "none";
+      draftPlantPhotos = [];
+      draftProductPhotos = [];
+    }
+
+    function togglePlantExpand(plantId) {
+      expandedPlants[plantId] = !expandedPlants[plantId];
+      renderPlants();
+    }
+
+    function toggleAllPlantsExpand() {
+      expandAllState = !expandAllState;
+      expandedPlants = {};
+      state.plants.forEach(p => { expandedPlants[p.id] = expandAllState; });
+      renderPlants();
+    }
+
+    function toggleHarvestWorkBox() {
+      const checked = document.getElementById("hStartWork").checked;
+      document.getElementById("harvestWorkBox").style.display = checked ? "block" : "none";
+    }
+
+    function populatePlantSelects() {
+      const optionsHtml = state.plants.length
+        ? state.plants.map(p => `<option value="${p.id}">${escapeHtml(p.common_name)}${p.scientific_name ? " (" + escapeHtml(p.scientific_name) + ")" : ""}</option>`).join("")
+        : `<option value="">-- Crea prima una scheda pianta --</option>`;
+
+      ["hPlantId", "wPlantId", "ppPlantId"].forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (prev && state.plants.some(p => p.id === prev)) sel.value = prev;
+      });
+
+      const recSel = document.getElementById("wRecipeId");
+      if (recSel) {
+        const prevRec = recSel.value;
+        recSel.innerHTML = `<option value="">-- Nessuna / manuale --</option>` +
+          state.recipes.map(r => `<option value="${r.id}">${escapeHtml(r.title)}</option>`).join("");
+        if (prevRec && state.recipes.some(r => r.id === prevRec)) recSel.value = prevRec;
+      }
+
+      onHarvestPlantChange();
+      onWorkPlantChange();
+    }
+
+    function onHarvestPlantChange() {
+      const plantId = document.getElementById("hPlantId").value;
+      const prods = getProductsForPlant(plantId);
+      const prodSel = document.getElementById("hProductId");
+
+      if (!prods.length) {
+        prodSel.innerHTML = `<option value="">-- Nessuna sotto-scheda --</option>`;
+        document.getElementById("inheritedProductInfo").innerHTML =
+          `<span class="muted">Questa pianta non ha ancora sotto-schede prodotto. Puoi comunque registrare la raccolta o aggiungerne una nella scheda <strong>Piante & Prodotti</strong>.</span>`;
+        return;
+      }
+
+      prodSel.innerHTML = prods.map(pr => `<option value="${pr.id}">${escapeHtml(pr.product_name)}</option>`).join("");
+      onHarvestProductChange();
+    }
+
+    function onHarvestProductChange() {
+      const plantId = document.getElementById("hPlantId").value;
+      const productId = document.getElementById("hProductId").value;
+      const plant = getPlantById(plantId);
+      const prod = state.products.find(x => x.id === productId);
+      const box = document.getElementById("inheritedProductInfo");
+
+      if (!prod) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const monthsTxt = (prod.months && prod.months.length)
+        ? prod.months.map(m => MONTH_NAMES[m - 1]).join(", ")
+        : "Non specificati";
+
+      if (prod.default_work_type) {
+        document.getElementById("hwType").value = prod.default_work_type;
+      }
+      if (prod.default_work_days) {
+        document.getElementById("hwDays").value = prod.default_work_days;
+      }
+
+      box.innerHTML = `
+        <strong>Dati ereditati da ${escapeHtml(plant.common_name)} -> ${escapeHtml(prod.product_name)}:</strong><br/>
+        <span class="muted">Periodo ideale:</span> <strong>${monthsTxt}</strong> | <span class="muted">Uso tipico:</span> ${escapeHtml(prod.default_usage || "—")}<br/>
+        <span class="muted">Attrezzi consigliati:</span> <strong>${escapeHtml(prod.tools || "Nessuno indicato")}</strong><br/>
+        <span class="muted">Consigli campo:</span> ${escapeHtml(prod.tips || "—")}<br/>
+        ${prod.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(prod.contraindications)}</div>` : ""}
+        ${plant.general_notes ? `<div class="muted" style="margin-top:4px;"><em>Nota specie:</em> ${escapeHtml(plant.general_notes)}</div>` : ""}
+      `;
+    }
+
+    function onWorkPlantChange() {
+      const plantId = document.getElementById("wPlantId").value;
+      const prods = getProductsForPlant(plantId);
+      const sel = document.getElementById("wProductId");
+      sel.innerHTML = `<option value="">-- Generale / tutta la pianta --</option>` +
+        prods.map(pr => `<option value="${pr.id}">${escapeHtml(pr.product_name)}</option>`).join("");
+    }
+
+    function onWorkRecipeChange() {
+      const recId = document.getElementById("wRecipeId").value;
+      if (!recId) return;
+      const rec = state.recipes.find(r => r.id === recId);
+      if (!rec) return;
+      if (rec.default_days) document.getElementById("wDays").value = rec.default_days;
+      const ings = parseIngredients(rec.ingredients_json);
+      const ingTxt = ings.map(i => `${getIngredientLabel(i)}${i.qty ? " (" + i.qty + ")" : ""}`).join(", ");
+      if (!document.getElementById("wNotes").value.trim()) {
+        document.getElementById("wNotes").value = `${rec.title}${ingTxt ? " — " + ingTxt : ""}`;
+      }
+    }
+
+    function captureHarvestGPS() {
+      if (!navigator.geolocation) {
+        showToast("Geolocalizzazione non supportata");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("hLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("hLng").value = pos.coords.longitude.toFixed(6);
+          showToast("Coordinate GPS salvate");
+        },
+        err => showToast("Errore GPS: " + err.message)
+      );
+    }
+
+    function useCurrentLocationForRadar() {
+      if (!navigator.geolocation) {
+        showToast("Geolocalizzazione non supportata");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("radarLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("radarLng").value = pos.coords.longitude.toFixed(6);
+          runHereRadar();
+        },
+        err => showToast("Errore GPS: " + err.message)
+      );
+    }
+
+    async function savePlantForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("savePlantBtn");
+      btn.disabled = true;
+      try {
+        const editId = document.getElementById("pEditId").value;
+        const extraUrl = document.getElementById("pPhotoUrl").value.trim();
+        const files = document.getElementById("pPhotoFiles").files;
+        const photos = await uploadPhotos(files, "plants", extraUrl, draftPlantPhotos);
+
+        const payload = {
+          common_name: document.getElementById("pCommon").value.trim(),
+          scientific_name: document.getElementById("pScientific").value.trim() || null,
+          family: document.getElementById("pFamily").value.trim() || null,
+          photo_url: photos[0] || null,
+          photos_json: photos.length ? JSON.stringify(photos) : null,
+          description: document.getElementById("pDesc").value.trim() || null,
+          general_notes: document.getElementById("pGeneralNotes").value.trim() || null,
+          updated_by: currentOperator.display_name
+        };
+
+        let res;
+        if (editId) {
+          res = await sb.from("plants").update(payload).eq("id", editId);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plants").update(payload).eq("id", editId);
+          }
+        } else {
+          payload.created_by = currentOperator.display_name;
+          res = await sb.from("plants").insert(payload);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plants").insert(payload);
+          }
+        }
+
+        if (res.error) throw new Error("Errore salvataggio pianta: " + res.error.message);
+
+        closeDrawers();
+        await refreshAllData();
+        showToast(editId ? "Scheda pianta aggiornata" : "Scheda pianta creata");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveProductForm(e) {
+      e.preventDefault();
+      const plantId = document.getElementById("ppPlantId").value;
+      if (!plantId) {
+        showToast("Seleziona prima una pianta madre");
+        return;
+      }
+      const btn = document.getElementById("saveProductBtn");
+      btn.disabled = true;
+      try {
+        const editId = document.getElementById("ppEditId").value;
+        const files = document.getElementById("ppPhotoFiles").files;
+        const photos = await uploadPhotos(files, `products/${plantId}`, "", draftProductPhotos);
+
+        const months = document.getElementById("ppMonths").value
+          .split(",")
+          .map(s => parseInt(s.trim(), 10))
+          .filter(n => n >= 1 && n <= 12);
+
+        const workDaysRaw = document.getElementById("ppWorkDays").value;
+
+        const payload = {
+          plant_id: plantId,
+          product_name: document.getElementById("ppName").value.trim(),
+          months,
+          default_usage: document.getElementById("ppUsage").value.trim() || null,
+          tools: document.getElementById("ppTools").value.trim() || null,
+          tips: document.getElementById("ppTips").value.trim() || null,
+          default_work_type: document.getElementById("ppWorkType").value || null,
+          default_work_days: workDaysRaw ? parseInt(workDaysRaw, 10) : null,
+          benefits: document.getElementById("ppBenefits").value.trim() || null,
+          contraindications: document.getElementById("ppContra").value.trim() || null,
+          recipes: document.getElementById("ppRecipes").value.trim() || null,
+          photos_json: photos.length ? JSON.stringify(photos) : null,
+          updated_by: currentOperator.display_name
+        };
+
+        let res;
+        if (editId) {
+          res = await sb.from("plant_products").update(payload).eq("id", editId);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plant_products").update(payload).eq("id", editId);
+          }
+        } else {
+          res = await sb.from("plant_products").insert(payload);
+          if (res.error && res.error.message && res.error.message.toLowerCase().includes("photos_json")) {
+            delete payload.photos_json;
+            res = await sb.from("plant_products").insert(payload);
+          }
+        }
+
+        if (res.error) throw new Error("Errore salvataggio sotto-scheda: " + res.error.message);
+
+        expandedPlants[plantId] = true;
+        closeDrawers();
+        await refreshAllData();
+        showToast(editId ? "Sotto-scheda aggiornata" : "Sotto-scheda prodotto aggiunta");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function seedBiancospinoExample() {
+      const { data: plant, error } = await sb.from("plants").insert({
+        common_name: "Biancospino",
+        scientific_name: "Crataegus monogyna",
+        family: "Rosaceae",
+        description: "Arbusto o alberello spinoso con foglie lobate, corimbi di fiori bianchi in primavera e drupe rosse (bacche) in autunno.",
+        general_notes: "Verificare sempre la specie ed evitare la raccolta lungo strade trafficate. Valutare cautela in caso di terapie cardiovascolari.",
+        created_by: currentOperator.display_name,
+        updated_by: currentOperator.display_name
+      }).select().single();
+
+      if (error || !plant) {
+        showToast("Errore creazione esempio: " + (error ? error.message : ""));
+        return;
+      }
+
+      const subProducts = [
+        {
+          plant_id: plant.id,
+          product_name: "Fiori (corimbi)",
+          months: [4, 5],
+          default_usage: "Tisana / Essiccazione",
+          tools: "Forbicine, guanti sottili per le spine, cestino areato",
+          tips: "Raccogliere i corimbi appena sbocciati in giornate asciutte dopo la rugiada.",
+          default_work_type: "Essiccazione",
+          default_work_days: 6,
+          benefits: "Tradizionalmente usati per infusi distensivi.",
+          contraindications: "Cautela in gravidanza o in concomitanza con farmaci per pressione/cuore.",
+          recipes: "Essiccare all'ombra in strato sottile per 5-7 giorni; conservare al buio in barattolo.",
+          updated_by: currentOperator.display_name
+        },
+        {
+          plant_id: plant.id,
+          product_name: "Foglie giovani",
+          months: [3, 4, 5],
+          default_usage: "Tisana / Essiccazione",
+          tools: "Guanti, forbici, sacchetto in cotone",
+          tips: "Preferire le foglie tenere primaverili prive di macchie o parassiti.",
+          default_work_type: "Essiccazione",
+          default_work_days: 7,
+          benefits: "Spesso associate ai fiori nelle miscele per infusione.",
+          contraindications: "Stesse avvertenze dei fiori; evitare foglie ingiallite o danneggiate.",
+          recipes: "Essiccazione in luogo ventilato e asciutto per circa una settimana.",
+          updated_by: currentOperator.display_name
+        },
+        {
+          plant_id: plant.id,
+          product_name: "Bacche mature",
+          months: [9, 10, 11],
+          default_usage: "Composta / Essiccazione",
+          tools: "Guanti anti-spine, forbici, contenitore rigido",
+          tips: "Raccogliere bacche sode e rosso intenso; non schiacciarle nel trasporto.",
+          default_work_type: "Composta",
+          default_work_days: 1,
+          benefits: "Ricche di polpa utilizzabile per composte autunnali e decotti.",
+          contraindications: "Scartare i semi interni (non masticare o ingerire i noccioli).",
+          recipes: "Cuocere le bacche con poca acqua e passare al setaccio fine per separare i semi prima di addensare.",
+          updated_by: currentOperator.display_name
+        },
+        {
+          plant_id: plant.id,
+          product_name: "Corteccia (rami giovani)",
+          months: [2, 3, 10, 11],
+          default_usage: "Decotto / Tintura",
+          tools: "Coltellino affilato pulito, guanti, sacchetto traspirante",
+          tips: "Prelevare solo da rami potati o secondari senza mai scortecciare il fusto principale per non danneggiare la pianta.",
+          default_work_type: "Essiccazione",
+          default_work_days: 12,
+          benefits: "Uso tradizionale erboristico specifico.",
+          contraindications: "Uso riservato a preparazioni consapevoli; verificare sempre eventuali interazioni.",
+          recipes: "Tagliare a pezzetti ed essiccare completamente per 10-14 giorni prima di invasettare.",
+          updated_by: currentOperator.display_name
+        }
+      ];
+
+      await sb.from("plant_products").insert(subProducts);
+      await refreshAllData();
+      showToast("Biancospino con 4 sotto-schede creato!");
+    }
+
+    async function saveHarvest(e) {
+      e.preventDefault();
+      const plantId = document.getElementById("hPlantId").value;
+      const productId = document.getElementById("hProductId").value || null;
+      const prod = state.products.find(x => x.id === productId);
+      const productLabel = prod ? prod.product_name : "Prodotto generico";
+      const date = document.getElementById("hDate").value;
+
+      const { error } = await sb.from("harvests").insert({
+        plant_id: plantId,
+        product_id: productId,
+        product_label: productLabel,
+        harvest_date: date,
+        qty: document.getElementById("hQty").value.trim() || null,
+        usage: document.getElementById("hUsage").value,
+        place_name: document.getElementById("hPlaceName").value.trim() || "Punto salvato",
+        lat: document.getElementById("hLat").value ? Number(document.getElementById("hLat").value) : null,
+        lng: document.getElementById("hLng").value ? Number(document.getElementById("hLng").value) : null,
+        notes: document.getElementById("hNotes").value.trim() || null,
+        operator_email: currentOperator.email,
+        operator_name: currentOperator.display_name
+      });
+
+      if (error) {
+        showToast("Errore salvataggio raccolta: " + error.message);
+        return;
+      }
+
+      if (document.getElementById("hStartWork").checked) {
+        await sb.from("works").insert({
+          plant_id: plantId,
+          product_id: productId,
+          product_label: productLabel,
+          work_type: document.getElementById("hwType").value,
+          start_date: date,
+          days: Number(document.getElementById("hwDays").value || 7),
+          notes: document.getElementById("hwNotes").value.trim() || null,
+          status: "In corso",
+          operator_email: currentOperator.email,
+          operator_name: currentOperator.display_name
+        });
+      }
+
+      document.getElementById("harvestForm").reset();
+      document.getElementById("hDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("harvestWorkBox").style.display = "none";
+      await refreshAllData();
+      showToast("Raccolta salvata nel cloud");
+    }
+
+    function resetWorkForm() {
+      document.getElementById("wEditId").value = "";
+      document.getElementById("wParentWorkId").value = "";
+      document.getElementById("wParentNotice").style.display = "none";
+      document.getElementById("wStatusWrap").style.display = "none";
+      document.getElementById("cancelWorkEditBtn").style.display = "none";
+      document.getElementById("workFormTitle").textContent = "Avvia nuova lavorazione / timer";
+      document.getElementById("saveWorkBtn").textContent = "Avvia lavorazione";
+      document.getElementById("wRecipeId").value = "";
+      document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("wDays").value = 7;
+      document.getElementById("wNotes").value = "";
+    }
+
+    function openEditWork(workId) {
+      const w = state.works.find(x => x.id === workId);
+      if (!w) return;
+      switchTab("lavorazioni");
+      resetWorkForm();
+      document.getElementById("wEditId").value = w.id;
+      document.getElementById("wParentWorkId").value = w.parent_work_id || "";
+      document.getElementById("wStatusWrap").style.display = "block";
+      document.getElementById("cancelWorkEditBtn").style.display = "inline-block";
+      document.getElementById("workFormTitle").textContent = "Modifica lavorazione in corso";
+      document.getElementById("saveWorkBtn").textContent = "Salva modifiche lavorazione";
+
+      if (w.recipe_id && state.recipes.some(r => r.id === w.recipe_id)) {
+        document.getElementById("wRecipeId").value = w.recipe_id;
+      }
+      if (w.plant_id && state.plants.some(p => p.id === w.plant_id)) {
+        document.getElementById("wPlantId").value = w.plant_id;
+        onWorkPlantChange();
+      }
+      if (w.product_id && state.products.some(pr => pr.id === w.product_id)) {
+        document.getElementById("wProductId").value = w.product_id;
+      }
+      const mappedType = ["Oleolito", "Unguento", "Tisana / Miscela", "Essiccazione", "Filtraggio / Invasettamento", "Idrolato", "Composta", "Tintura / Macerazione"]
+        .find(t => t.toLowerCase() === String(w.work_type || "").toLowerCase());
+      if (mappedType) document.getElementById("wType").value = mappedType;
+
+      document.getElementById("wStart").value = w.start_date || new Date().toISOString().slice(0, 10);
+      document.getElementById("wDays").value = w.days || 7;
+      document.getElementById("wStatus").value = w.status || "In corso";
+      document.getElementById("wNotes").value = w.notes || "";
+      document.getElementById("wDays").focus();
+    }
+
+    function startNextWorkStep(parentWorkId) {
+      const parent = state.works.find(x => x.id === parentWorkId);
+      if (!parent) return;
+      switchTab("lavorazioni");
+      resetWorkForm();
+      document.getElementById("wParentWorkId").value = parent.id;
+      document.getElementById("cancelWorkEditBtn").style.display = "inline-block";
+      document.getElementById("workFormTitle").textContent = "Aggiungi step successivo di lavorazione";
+      document.getElementById("saveWorkBtn").textContent = "Avvia step successivo";
+
+      const plant = getPlantById(parent.plant_id);
+      const notice = document.getElementById("wParentNotice");
+      notice.style.display = "block";
+      notice.innerHTML = `Collegato allo step precedente: <strong>${escapeHtml(plant.common_name)}${parent.product_label ? " (" + escapeHtml(parent.product_label) + ")" : ""} — ${escapeHtml(parent.work_type)}</strong> (avviato il ${parent.start_date}).`;
+
+      if (parent.plant_id && state.plants.some(p => p.id === parent.plant_id)) {
+        document.getElementById("wPlantId").value = parent.plant_id;
+        onWorkPlantChange();
+      }
+      if (parent.product_id && state.products.some(pr => pr.id === parent.product_id)) {
+        document.getElementById("wProductId").value = parent.product_id;
+      }
+
+      if (String(parent.work_type).toLowerCase().includes("oleolito") || String(parent.work_type).toLowerCase().includes("macer")) {
+        document.getElementById("wType").value = "Filtraggio / Invasettamento";
+      } else {
+        document.getElementById("wType").value = "Unguento";
+      }
+
+      document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("wDays").value = 3;
+      document.getElementById("wNotes").value = `Step successivo a "${parent.work_type}"${parent.notes ? " — base: " + parent.notes : ""}`;
+      document.getElementById("wNotes").focus();
+    }
+
+    async function saveWorkForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("wEditId").value;
+      const parentWorkId = document.getElementById("wParentWorkId").value || null;
+      const recipeId = document.getElementById("wRecipeId").value || null;
+      const plantId = document.getElementById("wPlantId").value;
+      const productId = document.getElementById("wProductId").value || null;
+      const prod = state.products.find(x => x.id === productId);
+
+      const payload = {
+        plant_id: plantId,
+        product_id: productId,
+        product_label: prod ? prod.product_name : null,
+        work_type: document.getElementById("wType").value,
+        start_date: document.getElementById("wStart").value,
+        days: Number(document.getElementById("wDays").value || 7),
+        notes: document.getElementById("wNotes").value.trim() || null,
+        status: editId ? document.getElementById("wStatus").value : "In corso"
+      };
+
+      if (recipeId) payload.recipe_id = recipeId;
+      if (parentWorkId) payload.parent_work_id = parentWorkId;
+
+      let res;
+      if (editId) {
+        res = await sb.from("works").update(payload).eq("id", editId);
+        if (res.error && res.error.message && (res.error.message.includes("recipe_id") || res.error.message.includes("parent_work_id"))) {
+          delete payload.recipe_id;
+          delete payload.parent_work_id;
+          res = await sb.from("works").update(payload).eq("id", editId);
+        }
+      } else {
+        payload.operator_email = currentOperator.email;
+        payload.operator_name = currentOperator.display_name;
+        res = await sb.from("works").insert(payload);
+        if (res.error && res.error.message && (res.error.message.includes("recipe_id") || res.error.message.includes("parent_work_id"))) {
+          delete payload.recipe_id;
+          delete payload.parent_work_id;
+          res = await sb.from("works").insert(payload);
+        }
+      }
+
+      if (res.error) {
+        showToast("Errore lavorazione: " + res.error.message);
+        return;
+      }
+
+      resetWorkForm();
+      await refreshAllData();
+      showToast(editId ? "Lavorazione aggiornata" : "Lavorazione salvata");
+    }
+
+    async function toggleWorkStatus(id, currentStatus) {
+      const next = currentStatus === "In corso" ? "Completata" : "In corso";
+      const { error } = await sb.from("works").update({ status: next }).eq("id", id);
+      if (error) {
+        showToast("Errore aggiornamento: " + error.message);
+        return;
+      }
+      await refreshAllData();
+    }
+
+    async function saveOperatorUser(e) {
+      e.preventDefault();
+      const email = document.getElementById("admEmail").value.trim().toLowerCase();
+      const display_name = document.getElementById("admName").value.trim();
+      const role = document.getElementById("admRole").value;
+
+      const { error } = await sb.from("authorized_users").upsert({
+        email,
+        display_name,
+        role,
+        active: true
+      });
+
+      if (error) {
+        showToast("Errore salvataggio operatore: " + error.message);
+        return;
+      }
+      e.target.reset();
+      await refreshAllData();
+      showToast("Operatore abilitato: " + display_name);
+    }
+
+    async function toggleOperatorActive(email, active) {
+      if (email.toLowerCase() === currentOperator.email.toLowerCase()) {
+        showToast("Non puoi disattivare il tuo stesso account Super Admin");
+        return;
+      }
+      const { error } = await sb.from("authorized_users").update({ active: !active }).eq("email", email);
+      if (error) {
+        showToast("Errore: " + error.message);
+        return;
+      }
+      await refreshAllData();
+    }
+
+    function renderHome() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      document.getElementById("homeMonthBadge").textContent = MONTH_NAMES[m - 1];
+      document.getElementById("homePlantsCount").textContent = `${state.plants.length} ${state.plants.length === 1 ? "pianta" : "piante"}`;
+      document.getElementById("homeHarvestsCount").textContent = `${state.harvests.length} ${state.harvests.length === 1 ? "raccolta" : "raccolte"}`;
+      document.getElementById("homeRecipesCount").textContent = `${state.recipes.length} ${state.recipes.length === 1 ? "ricetta" : "ricette"}`;
+
+      if (currentOperator) {
+        document.getElementById("homeUserRoleBadge").textContent =
+          currentOperator.role === "super_admin" ? "Super Admin" : currentOperator.display_name;
+      }
+
+      const activeWorks = state.works.filter(w => w.status === "In corso").map(w => {
+        const endDate = addDays(w.start_date, w.days);
+        return { ...w, endDate, rem: daysRemaining(endDate) };
+      }).sort((a, b) => a.rem - b.rem);
+
+      document.getElementById("homeActiveWorksCount").textContent = `${activeWorks.length} ${activeWorks.length === 1 ? "attiva" : "attive"}`;
+
+      const reportBox = document.getElementById("homeWorksReport");
+      if (!activeWorks.length) {
+        reportBox.innerHTML = `<p class="muted" style="margin:0;">Nessuna lavorazione attiva al momento. Quando avvii una macerazione o essiccazione, comparirà qui con il conto alla rovescia.</p>`;
+        return;
+      }
+
+      const overdue = activeWorks.filter(w => w.rem <= 0);
+      const dueSoon = activeWorks.filter(w => w.rem > 0 && w.rem <= 2);
+      const regular = activeWorks.filter(w => w.rem > 2);
+
+      let html = "";
+
+      if (overdue.length) {
+        html += `<div class="notice urgent"><strong>⚠️ Scadute / Pronte da controllare (${overdue.length}):</strong>`;
+        html += overdue.map(w => {
+          const plant = getPlantById(w.plant_id);
+          const label = `${plant.common_name}${w.product_label ? " (" + w.product_label + ")" : ""}`;
+          const delayTxt = w.rem === 0 ? "scade oggi" : `scaduta da ${Math.abs(w.rem)} gg`;
+          return `
+            <div style="margin-top:6px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+              <span>• <strong>${escapeHtml(label)}</strong> — ${escapeHtml(w.work_type)} (${delayTxt}, fine ${w.endDate})</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="accent small" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
+                <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}', '${w.status}')">Segna completata</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        html += `</div>`;
+      }
+
+      if (dueSoon.length) {
+        html += `<div class="notice"><strong>⏰ In scadenza a breve (${dueSoon.length}):</strong>`;
+        html += dueSoon.map(w => {
+          const plant = getPlantById(w.plant_id);
+          const label = `${plant.common_name}${w.product_label ? " (" + w.product_label + ")" : ""}`;
+          return `<div style="margin-top:4px;">• <strong>${escapeHtml(label)}</strong> — ${escapeHtml(w.work_type)} (mancano <strong>${w.rem} gg</strong>, fine ${w.endDate})</div>`;
+        }).join("");
+        html += `</div>`;
+      }
+
+      if (regular.length) {
+        html += `<div class="muted" style="margin-top:6px;">Altre lavorazioni in corso (${regular.length}): ` +
+          regular.slice(0, 4).map(w => {
+            const plant = getPlantById(w.plant_id);
+            return `<strong>${escapeHtml(plant.common_name)}</strong> (${escapeHtml(w.work_type)}, -${w.rem} gg)`;
+          }).join(" • ") +
+          (regular.length > 4 ? ` e altre ${regular.length - 4}...` : "") +
+          `</div>`;
+      }
+
+      reportBox.innerHTML = html;
+    }
+
+    function renderProfile() {
+      const box = document.getElementById("profileDetailsBox");
+      if (!box || !currentOperator) return;
+      const isAdmin = currentOperator.role === "super_admin";
+      box.innerHTML = `
+        <div style="font-size:1rem; margin-bottom:4px;">
+          Operatore: <strong>${escapeHtml(currentOperator.display_name)}</strong>
+          ${isAdmin ? '<span class="badge admin">Super Admin</span>' : '<span class="badge">Operatore</span>'}
+        </div>
+        <div class="muted">Email collegata: <strong>${escapeHtml(currentOperator.email)}</strong></div>
+        <div class="muted">Stato account: <strong>${currentOperator.active ? "Attivo" : "Sospeso"}</strong></div>
+      `;
+    }
+
+    function renderRadar() {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      const nextM = (m % 12) + 1;
+      document.getElementById("currentMonthLabel").textContent = `${MONTH_NAMES[m - 1]} (${m})`;
+
+      const nowItems = [];
+      const upcomingItems = [];
+
+      state.products.forEach(pr => {
+        const plant = getPlantById(pr.plant_id);
+        const months = pr.months || [];
+        const past = state.harvests.filter(h => h.product_id === pr.id || (h.plant_id === pr.plant_id && h.product_label === pr.product_name));
+        const hint = past.length
+          ? `Storico: ultima raccolta il ${past[0].harvest_date} (${past[0].place_name})`
+          : "Nessuna raccolta storica registrata";
+
+        if (months.includes(m)) nowItems.push({ plant, pr, hint });
+        else if (months.includes(nextM)) upcomingItems.push({ plant, pr, hint });
+      });
+
+      document.getElementById("nowHarvestList").innerHTML = nowItems.length
+        ? nowItems.map(x => `
+          <div class="item-row">
+            <strong>${escapeHtml(x.plant.common_name)}</strong> -> <span class="badge">${escapeHtml(x.pr.product_name)}</span>
+            <div class="muted">Attrezzi: ${escapeHtml(x.pr.tools || "—")}</div>
+            <div class="muted">${escapeHtml(x.hint)}</div>
+          </div>
+        `).join("")
+        : `<p class="muted">Nessuna sotto-scheda prodotto prevista per ${MONTH_NAMES[m - 1]}.</p>`;
+
+      document.getElementById("upcomingHarvestList").innerHTML = upcomingItems.length
+        ? upcomingItems.map(x => `
+          <div class="item-row">
+            <strong>${escapeHtml(x.plant.common_name)}</strong> -> <span class="badge warn">${escapeHtml(x.pr.product_name)}</span>
+            <div class="muted">Prepara: ${escapeHtml(x.pr.tools || "attrezzi base")}</div>
+            <div class="muted">${escapeHtml(x.hint)} — <em>il tempo è giusto? Verifica sul posto.</em></div>
+          </div>
+        `).join("")
+        : `<p class="muted">Nessuna sotto-scheda in arrivo per il mese prossimo.</p>`;
+    }
+
+    function runHereRadar() {
+      const lat = Number(document.getElementById("radarLat").value);
+      const lng = Number(document.getElementById("radarLng").value);
+      const radius = Number(document.getElementById("radarRadius").value || 1500);
+      const out = document.getElementById("hereRadarResults");
+
+      if (!lat || !lng) {
+        out.innerHTML = `<p class="muted">Inserisci coordinate o premi "Usa posizione GPS attuale".</p>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const matches = state.harvests
+        .filter(h => typeof h.lat === "number" && typeof h.lng === "number")
+        .map(h => ({
+          ...h,
+          dist: haversineMeters(lat, lng, h.lat, h.lng),
+          dayDiff: dayOfYearDiff(todayStr, h.harvest_date)
+        }))
+        .filter(x => x.dist <= radius && x.dayDiff <= 35)
+        .sort((a, b) => a.dist - b.dist);
+
+      if (!matches.length) {
+        out.innerHTML = `<p class="muted">Nessun ritrovamento storico entro ${radius} m in questo periodo (+/- 35 giorni).</p>`;
+        return;
+      }
+
+      out.innerHTML = matches.map(m => {
+        const plant = getPlantById(m.plant_id);
+        return `
+          <div class="item-row">
+            <strong>${escapeHtml(plant.common_name)}</strong> (${escapeHtml(m.product_label)}) — <span class="badge">${Math.round(m.dist)} m</span>
+            <div class="muted">Luogo: ${escapeHtml(m.place_name)} | Data: ${m.harvest_date} (${escapeHtml(m.qty || "q.tà n.d.")}) — ${escapeHtml(m.operator_name || "")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWorks() {
+      const el = document.getElementById("worksList");
+      if (!state.works.length) {
+        el.innerHTML = `<p class="muted">Nessuna lavorazione registrata.</p>`;
+        return;
+      }
+
+      el.innerHTML = state.works.map(w => {
+        const plant = getPlantById(w.plant_id);
+        const titleLabel = `${plant.common_name}${w.product_label ? " (" + w.product_label + ")" : ""}`;
+        const endDate = addDays(w.start_date, w.days);
+        const rem = daysRemaining(endDate);
+        const rec = w.recipe_id ? state.recipes.find(r => r.id === w.recipe_id) : null;
+        const parent = w.parent_work_id ? state.works.find(pw => pw.id === w.parent_work_id) : null;
+
+        const calUrl = formatGoogleCalendarUrl(
+          `Fine ${w.work_type}: ${titleLabel}`,
+          endDate,
+          `${w.work_type} di ${titleLabel} avviata il ${w.start_date} (${w.days} gg). ${w.notes || ""}`
+        );
+        const statusBadge = w.status === "Completata"
+          ? `<span class="badge">Completata</span>`
+          : rem <= 0
+            ? `<span class="badge danger">Pronta / Verifica (${endDate})</span>`
+            : rem <= 2
+              ? `<span class="badge warn">In scadenza — fine ${endDate} (${rem} gg)</span>`
+              : `<span class="badge">In corso — fine ${endDate} (${rem} gg)</span>`;
+
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(titleLabel)} — ${escapeHtml(w.work_type)}</strong> ${statusBadge}
+              ${rec ? `<span class="badge">Ricetta: ${escapeHtml(rec.title)}</span>` : ""}
+              ${parent ? `<span class="badge warn">Step dopo: ${escapeHtml(parent.work_type)}</span>` : ""}
+            </div>
+            <div class="muted">Inizio: ${w.start_date} | Durata: ${w.days} gg | Avviata da: ${escapeHtml(w.operator_name || "")}</div>
+            ${w.notes ? `<div style="margin-top:4px;">${escapeHtml(w.notes)}</div>` : ""}
+            <div class="actions">
+              <button type="button" class="secondary small" onclick="openEditWork('${w.id}')">Modifica</button>
+              <button type="button" class="accent small" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
+              <a href="${calUrl}" target="_blank" rel="noopener">
+                <button type="button" class="secondary small">+ Google Calendar</button>
+              </a>
+              <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}', '${w.status}')">
+                ${w.status === "In corso" ? "Segna completata" : "Riapri"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlants() {
+      document.getElementById("plantCount").textContent = state.plants.length;
+      const el = document.getElementById("plantsList");
+      const q = (document.getElementById("plantSearch")?.value || "").trim().toLowerCase();
+
+      if (!state.plants.length) {
+        el.innerHTML = `<p class="muted">Nessuna scheda pianta presente. Usa <strong>+ Nuova Scheda Madre Pianta</strong> oppure <strong>+ Esempio Biancospino</strong>.</p>`;
+        return;
+      }
+
+      const filteredPlants = state.plants.filter(p => {
+        if (!q) return true;
+        const subProds = getProductsForPlant(p.id);
+        const subText = subProds.map(sp => {
+          const mNames = (sp.months || []).map(m => MONTH_NAMES[m - 1]).join(" ");
+          return `${sp.product_name || ""} ${sp.default_usage || ""} ${sp.tools || ""} ${mNames}`;
+        }).join(" ");
+        const hay = `${p.common_name || ""} ${p.scientific_name || ""} ${p.family || ""} ${p.description || ""} ${subText}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filteredPlants.length) {
+        el.innerHTML = `<p class="muted">Nessuna pianta o sotto-scheda corrisponde a "<strong>${escapeHtml(q)}</strong>".</p>`;
+        return;
+      }
+
+      el.innerHTML = filteredPlants.map(p => {
+        const subProds = getProductsForPlant(p.id);
+        const historyCount = state.harvests.filter(h => h.plant_id === p.id).length;
+        const plantPhotos = parsePhotoList(p.photos_json, p.photo_url);
+        const allMonths = [...new Set(subProds.flatMap(sp => sp.months || []))].sort((a, b) => a - b);
+        const monthsSummary = allMonths.length ? allMonths.map(m => MONTH_NAMES[m - 1]).join(", ") : "Mesi n.d.";
+        const isOpen = Boolean(expandedPlants[p.id] || q);
+
+        const plantThumbsHtml = plantPhotos.length
+          ? `<div class="photo-strip">${plantPhotos.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="${escapeHtml(p.common_name)}" class="photo-thumb" /></a>`).join("")}</div>`
+          : "";
+
+        const detailsHtml = isOpen ? `
+          <div style="margin-top:10px;">
+            ${p.description ? `<div style="margin-bottom:6px;">${escapeHtml(p.description)}</div>` : ""}
+            ${p.general_notes ? `<div class="muted"><em>Nota specie:</em> ${escapeHtml(p.general_notes)}</div>` : ""}
+            ${plantThumbsHtml}
+            ${subProds.length ? `
+              <div class="sub-products-wrap">
+                ${subProds.map(sp => {
+                  const mTxt = (sp.months && sp.months.length) ? sp.months.map(m => MONTH_NAMES[m - 1]).join(", ") : "—";
+                  const spPhotos = parsePhotoList(sp.photos_json, "");
+                  const spThumbs = spPhotos.length
+                    ? `<div class="photo-strip">${spPhotos.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="${escapeHtml(sp.product_name)}" class="photo-thumb" /></a>`).join("")}</div>`
+                    : "";
+                  return `
+                    <div class="sub-product-card">
+                      <div class="compact-header">
+                        <div><strong>${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
+                        <button type="button" class="secondary small" onclick="openEditProduct('${sp.id}')">Modifica</button>
+                      </div>
+                      <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
+                      ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
+                      ${sp.benefits ? `<div class="muted"><strong>Benefici:</strong> ${escapeHtml(sp.benefits)}</div>` : ""}
+                      ${sp.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(sp.contraindications)}</div>` : ""}
+                      ${sp.recipes ? `<div class="muted"><strong>Ricette/Lavorazione:</strong> ${escapeHtml(sp.recipes)}</div>` : ""}
+                      ${spThumbs}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<p class="muted" style="margin:6px 0;">Nessuna sotto-scheda prodotto ancora collegata.</p>`}
+            <div class="muted" style="margin-top:8px;">Raccolte registrate: <strong>${historyCount}</strong> • Inserita da: ${escapeHtml(p.updated_by || "")}</div>
+          </div>
+        ` : "";
+
+        return `
+          <div class="item-row">
+            <div class="compact-header">
+              <div>
+                <strong style="font-size:1.03rem;">${escapeHtml(p.common_name)}</strong>
+                ${p.scientific_name ? `<em>(${escapeHtml(p.scientific_name)})</em>` : ""}
+                <span class="badge">${subProds.length} ${subProds.length === 1 ? "sotto-scheda" : "sotto-schede"}</span>
+                <span class="badge">${monthsSummary}</span>
+                ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
+              </div>
+              <div class="actions" style="margin-top:0;">
+                <button type="button" class="secondary small" onclick="openEditPlant('${p.id}')">Modifica</button>
+                <button type="button" class="secondary small" onclick="openProductForm('${p.id}')">+ Sotto-scheda</button>
+                <button type="button" class="secondary small" onclick="togglePlantExpand('${p.id}')">${isOpen ? "Nascondi dettagli" : "Dettagli"}</button>
+              </div>
+            </div>
+            ${detailsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHistoryAndEstimates() {
+      const grouped = {};
+      state.harvests.forEach(h => {
+        const key = `${h.plant_id}__${h.product_label}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(h);
+      });
+
+      const keys = Object.keys(grouped);
+      document.getElementById("estimatesList").innerHTML = keys.length
+        ? keys.map(k => {
+            const list = grouped[k];
+            const plant = getPlantById(list[0].plant_id);
+            const years = [...new Set(list.map(x => x.harvest_date.slice(0, 4)))].sort().join(", ");
+            const last = list[0];
+            return `
+              <div class="item-row">
+                <strong>${escapeHtml(plant.common_name)} -> ${escapeHtml(list[0].product_label)}</strong>
+                <div class="muted">Raccolte totali: <strong>${list.length}</strong> | Anni: ${years}</div>
+                <div class="muted">Ultima: ${last.harvest_date} presso <em>${escapeHtml(last.place_name)}</em> (${escapeHtml(last.qty || "q.tà n.d.")}) — ${escapeHtml(last.operator_name || "")}</div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Nessun dato storico ancora registrato.</p>`;
+
+      document.getElementById("feedList").innerHTML = state.harvests.length
+        ? state.harvests.map(h => {
+            const plant = getPlantById(h.plant_id);
+            const gpsTxt = (typeof h.lat === "number" && typeof h.lng === "number")
+              ? `GPS ${h.lat.toFixed(4)}, ${h.lng.toFixed(4)}`
+              : "GPS non rilevato";
+            return `
+              <div class="item-row">
+                <strong>${h.harvest_date}</strong> — <strong>${escapeHtml(plant.common_name)}</strong> (${escapeHtml(h.product_label)}) <span class="badge">${escapeHtml(h.usage || "")}</span>
+                <div>Luogo: <strong>${escapeHtml(h.place_name)}</strong> <span class="muted">(${gpsTxt})</span> • Quantità: <strong>${escapeHtml(h.qty || "—")}</strong></div>
+                ${h.notes ? `<div class="muted">${escapeHtml(h.notes)}</div>` : ""}
+                <div class="muted">Operatore: <strong>${escapeHtml(h.operator_name || h.operator_email || "")}</strong></div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Nessuna raccolta nel feed.</p>`;
+    }
+
+    function renderOperators() {
+      const el = document.getElementById("operatorsList");
+      if (!el) return;
+      el.innerHTML = state.operators.map(op => `
+        <div class="item-row">
+          <strong>${escapeHtml(op.display_name)}</strong> (${escapeHtml(op.email)})
+          ${op.role === "super_admin" ? '<span class="badge admin">Super Admin</span>' : '<span class="badge">Operatore</span>'}
+          ${op.active ? '<span class="badge">Attivo</span>' : '<span class="badge warn">Sospeso</span>'}
+          <div class="actions">
+            <button type="button" class="secondary small" onclick="toggleOperatorActive('${escapeHtml(op.email)}', ${Boolean(op.active)})">
+              ${op.active ? "Sospendi accesso" : "Riattiva accesso"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diario-raccolta-cloud-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON scaricato");
+    }
+
+    function renderAll() {
+      populatePlantSelects();
+      renderHome();
+      renderRadar();
+      renderWorks();
+      renderRecipes();
+      renderPlants();
+      renderHistoryAndEstimates();
+      if (currentOperator && currentOperator.role === "super_admin") {
+        renderOperators();
+      }
+    }
+
+    document.getElementById("hDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+    checkSession();
+  </script>
+</body>
+</html>
