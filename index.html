@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.7.1</title>
+  <title>Diario Raccolta Vegetali — Beta v0.8</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -321,6 +321,26 @@
       color: #1f3b8c;
     }
 
+    .badge.readonly {
+      background: #eef1f4;
+      color: #3c4a57;
+      border: 1px solid #c7d0d9;
+    }
+
+    .readonly-banner {
+      background: #eef4fa;
+      border-left: 4px solid #3b6ea5;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      color: #1d3550;
+    }
+
+    body.read-only-mode .write-only {
+      display: none !important;
+    }
+
     .muted { color: var(--muted); font-size: 0.85rem; }
 
     .notice {
@@ -466,7 +486,7 @@
       <div class="brand" onclick="switchTab('home')">
         <span style="font-size:1.45rem;">🌿</span>
         <div>
-          <h1>Diario Raccolta Vegetali <span class="badge">v0.7.1</span></h1>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.8</span></h1>
           <small>Quaderno di campo, schede botaniche, ricette e lavorazioni</small>
         </div>
       </div>
@@ -480,15 +500,15 @@
   <div id="authScreen" class="auth-box">
     <div class="card">
       <h2>Accesso operatore</h2>
-      <p class="muted">Entra con la tua <strong>Email e Password</strong> (più rapido e senza limiti di invio email).</p>
+      <p class="muted">Entra con <strong>Email e Password</strong>, oppure imposta la tua password al primo accesso se la tua email è già stata abilitata.</p>
       <form id="loginForm" onsubmit="loginWithPassword(event)">
         <label>Email</label>
         <input type="email" id="loginEmail" required placeholder="nome@esempio.it" />
         <label>Password</label>
-        <input type="password" id="loginPassword" required placeholder="La tua password" />
+        <input type="password" id="loginPassword" required minlength="6" placeholder="La tua password (min. 6 caratteri)" />
         <div class="actions" style="margin-top:14px;">
-          <button type="submit" id="loginPasswordBtn">Accedi con password</button>
-          <button type="button" class="secondary" id="magicLinkBtn" onclick="sendMagicLink()">Invia link via email</button>
+          <button type="submit" id="loginPasswordBtn">Accedi</button>
+          <button type="button" class="secondary" id="firstAccessBtn" onclick="firstTimeSetPassword()">Primo accesso: imposta password</button>
         </div>
       </form>
       <div id="authMessage" style="margin-top:12px;"></div>
@@ -512,7 +532,7 @@
     <div class="nav-wrap">
       <nav class="main-nav" id="mainNav">
         <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
-        <button class="tab-btn" data-tab="nuova" onclick="switchTab('nuova')">🧺 + Nuova Raccolta</button>
+        <button class="tab-btn write-only" data-tab="nuova" onclick="switchTab('nuova')">🧺 + Nuova Raccolta</button>
         <button class="tab-btn" data-tab="lavorazioni" onclick="switchTab('lavorazioni')">⏳ Lavorazioni</button>
         <button class="tab-btn" data-tab="ricette" onclick="switchTab('ricette')">🧪 Ricette</button>
         <button class="tab-btn" data-tab="radar" onclick="switchTab('radar')">🧭 In stagione & Qui</button>
@@ -524,6 +544,10 @@
     </div>
 
     <main>
+      <div id="readOnlyGlobalBanner" class="readonly-banner" style="display:none;">
+        👁️ <strong>Modalità solo consultazione attiva:</strong> puoi esplorare piante, sotto-schede, ricette, lavorazioni e storico, ma creazione, modifica ed eliminazione sono disabilitate.
+      </div>
+
       <!-- TAB 0: HOME PAGE -->
       <section id="panel-home" class="panel active">
         <div class="card">
@@ -538,7 +562,7 @@
         </div>
 
         <div class="home-grid">
-          <button type="button" class="home-tile" onclick="switchTab('nuova')">
+          <button type="button" class="home-tile write-only" onclick="switchTab('nuova')">
             <div class="tile-top">
               <span class="tile-icon">🧺</span>
               <span class="badge">Campo</span>
@@ -745,7 +769,7 @@
 
       <!-- TAB 3: LAVORAZIONI IN CORSO + MODIFICA + STEP SUCCESSIVI -->
       <section id="panel-lavorazioni" class="panel">
-        <div class="card">
+        <div class="card write-only">
           <div class="compact-header">
             <h2 id="workFormTitle" style="margin-bottom:0;">Avvia nuova lavorazione / timer</h2>
             <button type="button" class="secondary small" id="cancelWorkEditBtn" style="display:none;" onclick="resetWorkForm()">Annulla modifica</button>
@@ -825,7 +849,7 @@
               <h2 style="margin-bottom:2px;">🧪 Schede Ricetta & Lavorazione (<span id="recipesCount">0</span>)</h2>
               <div class="muted">Combina più piante/sotto-schede, preparati già pronti (es. oleoliti in un unguento) e occorrente/contenitori.</div>
             </div>
-            <button type="button" onclick="openRecipeForm()">+ Nuova Scheda Ricetta</button>
+            <button type="button" class="write-only" onclick="openRecipeForm()">+ Nuova Scheda Ricetta</button>
           </div>
 
           <div id="recipeFormDrawer" class="drawer-box" style="display:none;">
@@ -905,7 +929,7 @@
               <h2 style="margin-bottom:2px;">Piante & Sotto-schede (<span id="plantCount">0</span> piante)</h2>
               <div class="muted">Lista essenziale con ricerca rapida, modifica schede e fino a 3 foto per pianta o prodotto.</div>
             </div>
-            <div class="actions" style="margin-top:0;">
+            <div class="actions write-only" style="margin-top:0;">
               <button type="button" onclick="openPlantForm()">+ Nuova Scheda Madre Pianta</button>
               <button type="button" class="secondary" onclick="openProductForm()">+ Aggiungi Sotto-scheda Prodotto</button>
               <button type="button" class="secondary small" onclick="seedBiancospinoExample()">+ Esempio Biancospino</button>
@@ -1068,6 +1092,27 @@
         <div class="card">
           <h2>👤 Profilo Operatore & Utilità</h2>
           <div id="profileDetailsBox" class="inherited-box"></div>
+
+          <div id="passwordChangeCard" class="drawer-box" style="margin-top:14px; display:none;">
+            <h3 style="margin-top:0;">🔑 Imposta / Modifica la tua Password</h3>
+            <p class="muted" id="passwordChangeHint">Inserisci la nuova password segreta (minimo 6 caratteri).</p>
+            <form onsubmit="changeOwnPassword(event)">
+              <div class="row">
+                <div>
+                  <label>Nuova password *</label>
+                  <input type="password" id="newOwnPassword" required minlength="6" placeholder="Minimo 6 caratteri" />
+                </div>
+                <div>
+                  <label>Conferma nuova password *</label>
+                  <input type="password" id="confirmOwnPassword" required minlength="6" placeholder="Ripeti password" />
+                </div>
+              </div>
+              <div class="actions">
+                <button type="submit" id="saveOwnPasswordBtn">Salva nuova password</button>
+              </div>
+            </form>
+          </div>
+
           <div class="actions" style="margin-top:14px;">
             <button type="button" onclick="refreshAllData(); showToast('Dati aggiornati dal cloud')">🔄 Aggiorna dati dal cloud</button>
             <button type="button" class="secondary" onclick="exportBackupJSON()">💾 Scarica Backup JSON</button>
@@ -1081,7 +1126,7 @@
       <section id="panel-admin" class="panel">
         <div class="card">
           <h2>Gestione Operatori Autorizzati (Super Admin)</h2>
-          <p class="muted">Aggiungi o abilita le email che possono accedere al database condiviso.</p>
+          <p class="muted">Inserisci email, nome e ruolo. Quando l'utente è <strong>Attivo</strong> può fare il primo accesso scegliendo la sua password segreta. Puoi anche abilitare il cambio password quando serve.</p>
           <form onsubmit="saveOperatorUser(event)">
             <div class="row">
               <div>
@@ -1093,21 +1138,36 @@
                 <input type="text" id="admName" required placeholder="es. Giulia" />
               </div>
               <div>
-                <label>Ruolo</label>
+                <label>Ruolo / Permessi</label>
                 <select id="admRole">
-                  <option value="operator">Operatore</option>
-                  <option value="super_admin">Super Admin</option>
+                  <option value="admin_readonly">Solo consultazione (lettura)</option>
+                  <option value="operator">Operatore (lettura + scrittura)</option>
+                  <option value="super_admin">Super Admin (completo + utenti)</option>
                 </select>
               </div>
             </div>
+            <div class="row" style="margin-top:6px;">
+              <div>
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="admActive" checked style="width:auto;" />
+                  Account attivo (può accedere)
+                </label>
+              </div>
+              <div>
+                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="admCanSetPwd" checked style="width:auto;" />
+                  Abilita impostazione / cambio password
+                </label>
+              </div>
+            </div>
             <div class="actions">
-              <button type="submit">Aggiungi / Aggiorna Operatore</button>
+              <button type="submit">Salva Operatore</button>
             </div>
           </form>
         </div>
 
         <div class="card">
-          <h2>Elenco email abilitate</h2>
+          <h2>Elenco utenti e permessi</h2>
           <div id="operatorsList"></div>
         </div>
       </section>
@@ -1363,28 +1423,91 @@
       }
     }
 
-    async function sendMagicLink() {
+    function isReadOnlyUser() {
+      return Boolean(currentOperator && currentOperator.role === "admin_readonly");
+    }
+
+    function guardWriteAction() {
+      if (isReadOnlyUser()) {
+        showToast("Account in modalità solo consultazione");
+        return false;
+      }
+      return true;
+    }
+
+    function getRoleLabel(role) {
+      if (role === "super_admin") return "Super Admin";
+      if (role === "admin_readonly") return "Solo consultazione";
+      return "Operatore";
+    }
+
+    async function firstTimeSetPassword() {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const btn = document.getElementById("magicLinkBtn");
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("firstAccessBtn");
       const msgBox = document.getElementById("authMessage");
-      if (!email) {
-        msgBox.innerHTML = `<div class="notice">Inserisci prima la tua email.</div>`;
+
+      if (!email || !password || password.length < 6) {
+        msgBox.innerHTML = `<div class="notice">Inserisci l'email autorizzata e una password di almeno 6 caratteri.</div>`;
         return;
       }
+
       btn.disabled = true;
-      msgBox.innerHTML = `<p class="muted">Invio link via email...</p>`;
+      msgBox.innerHTML = `<p class="muted">Attivazione primo accesso in corso...</p>`;
 
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: redirectTo }
-      });
+      try {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) {
+          msgBox.innerHTML = `<div class="notice">Impossibile attivare: ${escapeHtml(error.message)}. Se hai già impostato una password in precedenza, clicca <strong>Accedi</strong>.</div>`;
+        } else if (data && data.session) {
+          await sb.from("authorized_users").update({ can_set_password: false }).ilike("email", email);
+          msgBox.innerHTML = "";
+          await checkSession();
+        } else {
+          msgBox.innerHTML = `<div class="notice">Registrazione creata, ma su Supabase è ancora attiva la conferma via email. Disattiva <em>Confirm email</em> in Authentication -> Providers -> Email per entrare senza email.</div>`;
+        }
+      } catch (err) {
+        msgBox.innerHTML = `<div class="notice">Errore primo accesso: ${escapeHtml(err.message || String(err))}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-      btn.disabled = false;
-      if (error) {
-        msgBox.innerHTML = `<div class="notice">Errore invio email: ${escapeHtml(error.message)}</div>`;
-      } else {
-        msgBox.innerHTML = `<div class="inherited-box">Link inviato a <strong>${escapeHtml(email)}</strong>. Controlla posta o spam.</div>`;
+    async function changeOwnPassword(e) {
+      e.preventDefault();
+      const pwd1 = document.getElementById("newOwnPassword").value;
+      const pwd2 = document.getElementById("confirmOwnPassword").value;
+      const btn = document.getElementById("saveOwnPasswordBtn");
+
+      if (pwd1.length < 6) {
+        showToast("La password deve avere almeno 6 caratteri");
+        return;
+      }
+      if (pwd1 !== pwd2) {
+        showToast("Le due password non coincidono");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const { error } = await sb.auth.updateUser({ password: pwd1 });
+        if (error) {
+          showToast("Errore aggiornamento password: " + error.message);
+          return;
+        }
+        if (currentOperator && currentOperator.role !== "super_admin") {
+          await sb
+            .from("authorized_users")
+            .update({ can_set_password: false })
+            .ilike("email", currentOperator.email);
+          currentOperator.can_set_password = false;
+        }
+        document.getElementById("newOwnPassword").value = "";
+        document.getElementById("confirmOwnPassword").value = "";
+        renderProfile();
+        showToast("Password aggiornata con successo!");
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -1423,6 +1546,9 @@
       document.getElementById("hamburgerBtn").style.display = "";
 
       const isAdmin = opRow.role === "super_admin";
+      const readOnly = opRow.role === "admin_readonly";
+      document.body.classList.toggle("read-only-mode", readOnly);
+      document.getElementById("readOnlyGlobalBanner").style.display = readOnly ? "block" : "none";
       document.getElementById("adminTabBtn").style.display = isAdmin ? "" : "none";
       document.getElementById("profileAdminJumpBtn").style.display = isAdmin ? "inline-block" : "none";
 
@@ -1599,6 +1725,7 @@
     }
 
     function openRecipeForm(recipeToEdit = null) {
+      if (!guardWriteAction()) return;
       document.getElementById("recipeFormDrawer").style.display = "block";
       if (recipeToEdit) {
         document.getElementById("recipeFormTitle").textContent = `Modifica Ricetta — ${recipeToEdit.title}`;
@@ -1681,6 +1808,7 @@
     }
 
     function startWorkFromRecipe(recipeId) {
+      if (!guardWriteAction()) return;
       const rec = state.recipes.find(r => r.id === recipeId);
       if (!rec) return;
       switchTab("lavorazioni");
@@ -1740,7 +1868,7 @@
                 <span class="badge">${escapeHtml(r.category || "Preparato")}</span>
                 <span class="badge warn">${escapeHtml(r.work_type || "Lavorazione")} • ${r.default_days || 7} gg</span>
               </div>
-              <div class="actions" style="margin-top:0;">
+              <div class="actions write-only" style="margin-top:0;">
                 <button type="button" class="accent small" onclick="startWorkFromRecipe('${r.id}')">▶ Avvia lavorazione</button>
                 <button type="button" class="secondary small" onclick="openEditRecipe('${r.id}')">Modifica</button>
               </div>
@@ -1756,6 +1884,7 @@
     }
 
     function openPlantForm(plantToEdit = null) {
+      if (!guardWriteAction()) return;
       document.getElementById("productFormDrawer").style.display = "none";
       document.getElementById("plantFormDrawer").style.display = "block";
       document.getElementById("pPhotoFiles").value = "";
@@ -1793,6 +1922,7 @@
     }
 
     function openProductForm(preselectedPlantId = "", productToEdit = null) {
+      if (!guardWriteAction()) return;
       populatePlantSelects();
       document.getElementById("plantFormDrawer").style.display = "none";
       document.getElementById("productFormDrawer").style.display = "block";
@@ -2107,6 +2237,7 @@
     }
 
     async function seedBiancospinoExample() {
+      if (!guardWriteAction()) return;
       const { data: plant, error } = await sb.from("plants").insert({
         common_name: "Biancospino",
         scientific_name: "Crataegus monogyna",
@@ -2188,6 +2319,7 @@
 
     async function saveHarvest(e) {
       e.preventDefault();
+      if (!guardWriteAction()) return;
       const plantId = document.getElementById("hPlantId").value;
       const productId = document.getElementById("hProductId").value || null;
       const prod = state.products.find(x => x.id === productId);
@@ -2251,6 +2383,7 @@
     }
 
     function openEditWork(workId) {
+      if (!guardWriteAction()) return;
       const w = state.works.find(x => x.id === workId);
       if (!w) return;
       switchTab("lavorazioni");
@@ -2284,6 +2417,7 @@
     }
 
     function startNextWorkStep(parentWorkId) {
+      if (!guardWriteAction()) return;
       const parent = state.works.find(x => x.id === parentWorkId);
       if (!parent) return;
       switchTab("lavorazioni");
@@ -2320,6 +2454,7 @@
 
     async function saveWorkForm(e) {
       e.preventDefault();
+      if (!guardWriteAction()) return;
       const editId = document.getElementById("wEditId").value;
       const parentWorkId = document.getElementById("wParentWorkId").value || null;
       const recipeId = document.getElementById("wRecipeId").value || null;
@@ -2371,6 +2506,7 @@
     }
 
     async function toggleWorkStatus(id, currentStatus) {
+      if (!guardWriteAction()) return;
       const next = currentStatus === "In corso" ? "Completata" : "In corso";
       const { error } = await sb.from("works").update({ status: next }).eq("id", id);
       if (error) {
@@ -2385,21 +2521,36 @@
       const email = document.getElementById("admEmail").value.trim().toLowerCase();
       const display_name = document.getElementById("admName").value.trim();
       const role = document.getElementById("admRole").value;
+      const active = document.getElementById("admActive").checked;
+      const can_set_password = document.getElementById("admCanSetPwd").checked;
 
-      const { error } = await sb.from("authorized_users").upsert({
+      const payload = {
         email,
         display_name,
         role,
-        active: true
-      });
+        active,
+        can_set_password
+      };
+
+      let { error } = await sb.from("authorized_users").upsert(payload);
+      if (error && error.message && error.message.toLowerCase().includes("can_set_password")) {
+        delete payload.can_set_password;
+        const retry = await sb.from("authorized_users").upsert(payload);
+        error = retry.error;
+        if (!error) {
+          showToast("Operatore salvato (aggiungi colonna can_set_password su Supabase per il flag password)");
+        }
+      }
 
       if (error) {
         showToast("Errore salvataggio operatore: " + error.message);
         return;
       }
       e.target.reset();
+      document.getElementById("admActive").checked = true;
+      document.getElementById("admCanSetPwd").checked = true;
       await refreshAllData();
-      showToast("Operatore abilitato: " + display_name);
+      showToast("Operatore salvato: " + display_name);
     }
 
     async function toggleOperatorActive(email, active) {
@@ -2415,6 +2566,31 @@
       await refreshAllData();
     }
 
+    async function toggleOperatorPwdFlag(email, currentFlag) {
+      const { error } = await sb.from("authorized_users").update({ can_set_password: !currentFlag }).eq("email", email);
+      if (error) {
+        showToast("Errore flag password (verifica colonna can_set_password): " + error.message);
+        return;
+      }
+      await refreshAllData();
+      showToast(!currentFlag ? "Cambio password abilitato per l'utente" : "Cambio password disabilitato");
+    }
+
+    async function updateOperatorRole(email, newRole) {
+      if (email.toLowerCase() === currentOperator.email.toLowerCase() && newRole !== "super_admin") {
+        showToast("Non puoi toglierti da solo il ruolo Super Admin");
+        await refreshAllData();
+        return;
+      }
+      const { error } = await sb.from("authorized_users").update({ role: newRole }).eq("email", email);
+      if (error) {
+        showToast("Errore cambio ruolo: " + error.message);
+        return;
+      }
+      await refreshAllData();
+      showToast("Ruolo aggiornato: " + getRoleLabel(newRole));
+    }
+
     function renderHome() {
       const now = new Date();
       const m = now.getMonth() + 1;
@@ -2425,7 +2601,11 @@
 
       if (currentOperator) {
         document.getElementById("homeUserRoleBadge").textContent =
-          currentOperator.role === "super_admin" ? "Super Admin" : currentOperator.display_name;
+          currentOperator.role === "super_admin"
+            ? "Super Admin"
+            : currentOperator.role === "admin_readonly"
+              ? "Consultazione"
+              : currentOperator.display_name;
       }
 
       const activeWorks = state.works.filter(w => w.status === "In corso").map(w => {
@@ -2457,8 +2637,8 @@
             <div style="margin-top:6px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
               <span>• <strong>${escapeHtml(label)}</strong> — ${escapeHtml(w.work_type)} (${delayTxt}, fine ${w.endDate})</span>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="accent small" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
-                <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}', '${w.status}')">Segna completata</button>
+                <button type="button" class="accent small write-only" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
+                <button type="button" class="secondary small write-only" onclick="toggleWorkStatus('${w.id}', '${w.status}')">Segna completata</button>
               </div>
             </div>
           `;
@@ -2491,16 +2671,35 @@
 
     function renderProfile() {
       const box = document.getElementById("profileDetailsBox");
+      const pwdCard = document.getElementById("passwordChangeCard");
+      const pwdHint = document.getElementById("passwordChangeHint");
       if (!box || !currentOperator) return;
       const isAdmin = currentOperator.role === "super_admin";
+      const isReadOnly = currentOperator.role === "admin_readonly";
+      const roleBadge = isAdmin
+        ? '<span class="badge admin">Super Admin</span>'
+        : isReadOnly
+          ? '<span class="badge readonly">Solo consultazione</span>'
+          : '<span class="badge">Operatore</span>';
+
       box.innerHTML = `
         <div style="font-size:1rem; margin-bottom:4px;">
           Operatore: <strong>${escapeHtml(currentOperator.display_name)}</strong>
-          ${isAdmin ? '<span class="badge admin">Super Admin</span>' : '<span class="badge">Operatore</span>'}
+          ${roleBadge}
         </div>
         <div class="muted">Email collegata: <strong>${escapeHtml(currentOperator.email)}</strong></div>
         <div class="muted">Stato account: <strong>${currentOperator.active ? "Attivo" : "Sospeso"}</strong></div>
       `;
+
+      const canChangePwd = isAdmin || Boolean(currentOperator.can_set_password);
+      if (pwdCard) {
+        pwdCard.style.display = canChangePwd ? "block" : "none";
+        if (pwdHint) {
+          pwdHint.textContent = isAdmin
+            ? "Come Super Admin puoi aggiornare la tua password in qualsiasi momento."
+            : "Il Super Admin ha abilitato l'impostazione di una nuova password per il tuo account.";
+        }
+      }
     }
 
     function renderRadar() {
@@ -2621,12 +2820,12 @@
             <div class="muted">Inizio: ${w.start_date} | Durata: ${w.days} gg | Avviata da: ${escapeHtml(w.operator_name || "")}</div>
             ${w.notes ? `<div style="margin-top:4px;">${escapeHtml(w.notes)}</div>` : ""}
             <div class="actions">
-              <button type="button" class="secondary small" onclick="openEditWork('${w.id}')">Modifica</button>
-              <button type="button" class="accent small" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
+              <button type="button" class="secondary small write-only" onclick="openEditWork('${w.id}')">Modifica</button>
+              <button type="button" class="accent small write-only" onclick="startNextWorkStep('${w.id}')">+ Step successivo</button>
               <a href="${calUrl}" target="_blank" rel="noopener">
                 <button type="button" class="secondary small">+ Google Calendar</button>
               </a>
-              <button type="button" class="secondary small" onclick="toggleWorkStatus('${w.id}', '${w.status}')">
+              <button type="button" class="secondary small write-only" onclick="toggleWorkStatus('${w.id}', '${w.status}')">
                 ${w.status === "In corso" ? "Segna completata" : "Riapri"}
               </button>
             </div>
@@ -2690,7 +2889,7 @@
                     <div class="sub-product-card">
                       <div class="compact-header">
                         <div><strong>${escapeHtml(sp.product_name)}</strong> <span class="badge">${mTxt}</span> ${sp.default_usage ? `<span class="badge">${escapeHtml(sp.default_usage)}</span>` : ""}</div>
-                        <button type="button" class="secondary small" onclick="openEditProduct('${sp.id}')">Modifica</button>
+                        <button type="button" class="secondary small write-only" onclick="openEditProduct('${sp.id}')">Modifica</button>
                       </div>
                       <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
                       ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
@@ -2717,7 +2916,7 @@
                 <span class="badge">${monthsSummary}</span>
                 ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
               </div>
-              <div class="actions" style="margin-top:0;">
+              <div class="actions write-only" style="margin-top:0;">
                 <button type="button" class="secondary small" onclick="openEditPlant('${p.id}')">Modifica</button>
                 <button type="button" class="secondary small" onclick="openProductForm('${p.id}')">+ Sotto-scheda</button>
                 <button type="button" class="secondary small" onclick="togglePlantExpand('${p.id}')">${isOpen ? "Nascondi dettagli" : "Dettagli"}</button>
@@ -2775,18 +2974,37 @@
     function renderOperators() {
       const el = document.getElementById("operatorsList");
       if (!el) return;
-      el.innerHTML = state.operators.map(op => `
-        <div class="item-row">
-          <strong>${escapeHtml(op.display_name)}</strong> (${escapeHtml(op.email)})
-          ${op.role === "super_admin" ? '<span class="badge admin">Super Admin</span>' : '<span class="badge">Operatore</span>'}
-          ${op.active ? '<span class="badge">Attivo</span>' : '<span class="badge warn">Sospeso</span>'}
-          <div class="actions">
-            <button type="button" class="secondary small" onclick="toggleOperatorActive('${escapeHtml(op.email)}', ${Boolean(op.active)})">
-              ${op.active ? "Sospendi accesso" : "Riattiva accesso"}
-            </button>
+      el.innerHTML = state.operators.map(op => {
+        const badgeHtml = op.role === "super_admin"
+          ? '<span class="badge admin">Super Admin</span>'
+          : op.role === "admin_readonly"
+            ? '<span class="badge readonly">Solo consultazione</span>'
+            : '<span class="badge">Operatore</span>';
+        const pwdAllowed = Boolean(op.can_set_password);
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(op.display_name)}</strong> (${escapeHtml(op.email)})
+              ${badgeHtml}
+              ${op.active ? '<span class="badge">Attivo</span>' : '<span class="badge warn">Sospeso</span>'}
+              ${pwdAllowed ? '<span class="badge warn">Cambio psw abilitato</span>' : ''}
+            </div>
+            <div class="actions">
+              <select style="width:auto; padding:5px 8px; font-size:0.82rem;" onchange="updateOperatorRole('${escapeHtml(op.email)}', this.value)">
+                <option value="admin_readonly" ${op.role === "admin_readonly" ? "selected" : ""}>Solo consultazione</option>
+                <option value="operator" ${op.role === "operator" ? "selected" : ""}>Operatore</option>
+                <option value="super_admin" ${op.role === "super_admin" ? "selected" : ""}>Super Admin</option>
+              </select>
+              <button type="button" class="secondary small" onclick="toggleOperatorActive('${escapeHtml(op.email)}', ${Boolean(op.active)})">
+                ${op.active ? "Sospendi accesso" : "Riattiva accesso"}
+              </button>
+              <button type="button" class="${pwdAllowed ? "accent" : "secondary"} small" onclick="toggleOperatorPwdFlag('${escapeHtml(op.email)}', ${pwdAllowed})">
+                ${pwdAllowed ? "🔑 Psw abilitata (disattiva)" : "🔑 Abilita nuova psw"}
+              </button>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function exportBackupJSON() {
