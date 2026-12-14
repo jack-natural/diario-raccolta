@@ -1340,8 +1340,7 @@
         el.value = cleanAdd;
       } else {
         const existingTokens = current
-          .split(/[,;
-]+/)
+      .split(/[,;\n]+/)
           .map(s => s.trim().toLowerCase())
           .filter(Boolean);
         if (existingTokens.includes(cleanAdd.toLowerCase())) {
@@ -1406,8 +1405,7 @@
         showToast("Scrivi prima una voce da salvare");
         return;
       }
-      const sep = (category === "benefit_note" || category === "contra_note") ? "
-" : ", ";
+      const sep = (category === "benefit_note" || category === "contra_note") ? "\n" : ", ";
       addPresetItem(category, val, targetFieldId, sep).then(() => {
         inp.value = "";
       });
@@ -1552,8 +1550,8 @@
             list.push(trimmed);
           }
         } else {
-          trimmed.split(/[
-,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
+  trimmed.split(/[\n,]+/)
+  .forEach(u => { if (u.trim()) list.push(u.trim()); });
         }
       }
       if (fallbackSingleUrl && typeof fallbackSingleUrl === "string" && fallbackSingleUrl.trim()) {
