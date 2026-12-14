@@ -1445,8 +1445,7 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       const items = getPresetsByCategory(category);
-      const sep = isNote ? "
-" : ", ";
+      const sep = isNote ? "\n" : ", ";
       box.innerHTML = "";
       items.forEach(label => {
         const btn = document.createElement("button");
