@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.8</title>
+  <title>Diario Raccolta Vegetali — Beta v0.9</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
@@ -292,6 +292,69 @@
     button.danger { background: var(--danger); color: #fff; }
     button.small { padding: 5px 10px; font-size: 0.8rem; }
 
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .chip-btn {
+      background: #edf3ee;
+      color: var(--ink);
+      border: 1px solid #c5d3c6;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      background: #dce8de;
+      border-color: var(--primary);
+    }
+
+    .chip-btn.warn-chip {
+      background: var(--warn-bg);
+      color: #7c4a03;
+      border-color: var(--warn-border);
+    }
+
+    .chip-btn.warn-chip:hover {
+      background: #fdebc4;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .inline-add-row input {
+      flex: 1 1 auto;
+      padding: 6px 9px;
+      font-size: 0.84rem;
+    }
+
+    .split-section-box {
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .benefits-box {
+      background: var(--ok-bg);
+      border: 1px solid #b5dac5;
+    }
+
+    .contra-box {
+      background: var(--danger-bg);
+      border: 1px solid #efb8b2;
+    }
+
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -486,7 +549,7 @@
       <div class="brand" onclick="switchTab('home')">
         <span style="font-size:1.45rem;">🌿</span>
         <div>
-          <h1>Diario Raccolta Vegetali <span class="badge">v0.8</span></h1>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.9</span></h1>
           <small>Quaderno di campo, schede botaniche, ricette e lavorazioni</small>
         </div>
       </div>
@@ -538,7 +601,7 @@
         <button class="tab-btn" data-tab="radar" onclick="switchTab('radar')">🧭 In stagione & Qui</button>
         <button class="tab-btn" data-tab="piante" onclick="switchTab('piante')">🌱 Piante & Prodotti</button>
         <button class="tab-btn" data-tab="storico" onclick="switchTab('storico')">📜 Feed & Storico</button>
-        <button class="tab-btn" data-tab="profilo" onclick="switchTab('profilo')">👤 Utente</button>
+        <button class="tab-btn" data-tab="profilo" onclick="switchTab('profilo')">👤 Utente & Liste</button>
         <button class="tab-btn" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">🔐 Operatori</button>
       </nav>
     </div>
@@ -604,7 +667,7 @@
               <span class="badge" id="homePlantsCount">0 piante</span>
             </div>
             <div class="tile-title">Piante & Sotto-schede</div>
-            <div class="tile-desc">Archivio botanico, parti utilizzabili, foto, attrezzi e controindicazioni.</div>
+            <div class="tile-desc">Archivio botanico, parti utilizzabili, foto, attrezzi, benefici e controindicazioni.</div>
           </button>
 
           <button type="button" class="home-tile" onclick="switchTab('storico')">
@@ -621,8 +684,8 @@
               <span class="tile-icon">👤</span>
               <span class="badge" id="homeUserRoleBadge">Operatore</span>
             </div>
-            <div class="tile-title">Utente & Strumenti</div>
-            <div class="tile-desc">Profilo attivo, aggiornamento manuale dati, esportazione backup JSON ed uscita.</div>
+            <div class="tile-title">Utente, Liste & Strumenti</div>
+            <div class="tile-desc">Profilo, liste preimpostate personalizzabili, backup JSON ed uscita.</div>
           </button>
         </div>
       </section>
@@ -741,15 +804,7 @@
               <div class="row">
                 <div>
                   <label>Tipo lavorazione</label>
-                  <select id="hwType">
-                    <option value="Essiccazione">Essiccazione</option>
-                    <option value="Oleolito">Oleolito</option>
-                    <option value="Idrolato">Idrolato</option>
-                    <option value="Composta">Composta</option>
-                    <option value="Unguento">Unguento</option>
-                    <option value="Tintura / Macerazione">Tintura / Macerazione</option>
-                    <option value="Filtraggio / Invasettamento">Filtraggio / Invasettamento</option>
-                  </select>
+                  <select id="hwType"></select>
                 </div>
                 <div>
                   <label>Durata prevista (giorni)</label>
@@ -798,16 +853,7 @@
             <div class="row">
               <div>
                 <label>Tipo step / lavorazione *</label>
-                <select id="wType">
-                  <option value="Oleolito">Oleolito</option>
-                  <option value="Unguento">Unguento</option>
-                  <option value="Tisana / Miscela">Tisana / Miscela</option>
-                  <option value="Essiccazione">Essiccazione</option>
-                  <option value="Filtraggio / Invasettamento">Filtraggio / Invasettamento</option>
-                  <option value="Idrolato">Idrolato</option>
-                  <option value="Composta">Composta</option>
-                  <option value="Tintura / Macerazione">Tintura / Macerazione</option>
-                </select>
+                <select id="wType"></select>
               </div>
               <div>
                 <label>Data inizio *</label>
@@ -878,6 +924,7 @@
                 <div>
                   <label>Fase / Lavorazione iniziale</label>
                   <input type="text" id="rWorkType" value="Macerazione" placeholder="es. Macerazione / Infusione / Fusione" />
+                  <div id="rWorkTypeChips" class="chip-bar"></div>
                 </div>
                 <div>
                   <label>Durata tipica (giorni)</label>
@@ -900,6 +947,7 @@
                 <div>
                   <label>Contenitori e occorrente (vetro, filtri, bilancia...)</label>
                   <input type="text" id="rEquipment" placeholder="es. Vasetto di vetro, garza/colino, contenitore di vetro oscurato" />
+                  <div id="rEquipmentChips" class="chip-bar"></div>
                 </div>
                 <div>
                   <label>Step successivo suggerito (es. Filtraggio o Unguento)</label>
@@ -962,6 +1010,11 @@
                 <div>
                   <label>Famiglia botanica</label>
                   <input type="text" id="pFamily" placeholder="es. Rosaceae" />
+                  <div id="pFamilyChips" class="chip-bar"></div>
+                  <div class="inline-add-row write-only">
+                    <input type="text" id="newFamilyQuick" placeholder="Nuova famiglia botanica..." />
+                    <button type="button" class="secondary small" onclick="quickAddPreset('family', 'newFamilyQuick', 'pFamily')">+ Salva</button>
+                  </div>
                 </div>
               </div>
 
@@ -1002,8 +1055,13 @@
                   <select id="ppPlantId" required></select>
                 </div>
                 <div>
-                  <label>Nome sotto-scheda prodotto *</label>
-                  <input type="text" id="ppName" required placeholder="es. Bacche / Foglie / Fiori / Corteccia" />
+                  <label>Nome sotto-scheda / Parte utilizzabile *</label>
+                  <input type="text" id="ppName" required placeholder="es. Fiori / Sommità fiorite, Bacche, Foglie..." />
+                  <div id="ppPartChips" class="chip-bar"></div>
+                  <div class="inline-add-row write-only">
+                    <input type="text" id="newPartQuick" placeholder="Nuova parte utilizzabile..." />
+                    <button type="button" class="secondary small" onclick="quickAddPreset('part', 'newPartQuick', 'ppName')">+ Salva</button>
+                  </div>
                 </div>
               </div>
 
@@ -1024,8 +1082,13 @@
                 </div>
               </div>
 
-              <label>Attrezzi e raccoglitori consigliati</label>
+              <label>Attrezzature e contenitori consigliati</label>
               <input type="text" id="ppTools" placeholder="es. Guanti per spine, forbici, cestino rigido" />
+              <div id="ppEquipmentChips" class="chip-bar"></div>
+              <div class="inline-add-row write-only">
+                <input type="text" id="newEquipQuick" placeholder="Nuova attrezzatura o contenitore..." />
+                <button type="button" class="secondary small" onclick="quickAddPreset('equipment', 'newEquipQuick', 'ppTools')">+ Salva</button>
+              </div>
 
               <label>Consigli pratici di raccolta</label>
               <input type="text" id="ppTips" placeholder="es. Raccogliere bacche mature e sode dopo le prime frescure" />
@@ -1033,15 +1096,7 @@
               <div class="row">
                 <div>
                   <label>Lavorazione tipica suggerita</label>
-                  <select id="ppWorkType">
-                    <option value="">Nessuna predefinita</option>
-                    <option value="Essiccazione">Essiccazione</option>
-                    <option value="Oleolito">Oleolito</option>
-                    <option value="Idrolato">Idrolato</option>
-                    <option value="Composta">Composta</option>
-                    <option value="Unguento">Unguento</option>
-                    <option value="Tintura / Macerazione">Tintura / Macerazione</option>
-                  </select>
+                  <select id="ppWorkType"></select>
                 </div>
                 <div>
                   <label>Durata tipica lavorazione (giorni)</label>
@@ -1049,14 +1104,47 @@
                 </div>
               </div>
 
-              <div class="row">
-                <div>
-                  <label>Benefici e proprietà</label>
-                  <textarea id="ppBenefits" placeholder="es. Tradizionalmente impiegato per infusi..."></textarea>
+              <!-- RIQUADRO 1: BENEFICI / PROPRIETÀ (SEPARATO) -->
+              <div class="split-section-box benefits-box">
+                <h3 style="margin:0 0 6px; color:#1b4332;">🌿 Benefici / Proprietà</h3>
+                <label style="margin-top:4px;">Tag rapidi (clicca per inserire)</label>
+                <div id="ppBenefitTagChips" class="chip-bar"></div>
+                <div class="inline-add-row write-only">
+                  <input type="text" id="newBenefitTagQuick" placeholder="Nuovo tag beneficio (es. Cicatrizzante)..." />
+                  <button type="button" class="secondary small" onclick="quickAddPreset('benefit_tag', 'newBenefitTagQuick', 'ppBenefits')">+ Tag</button>
                 </div>
-                <div>
-                  <label>Controindicazioni specifiche</label>
-                  <textarea id="ppContra" placeholder="es. Evitare i semi interni nelle preparazioni..."></textarea>
+                <label>Sintesi benefici / proprietà</label>
+                <textarea id="ppBenefits" placeholder="es. Lenitivo, emolliente; tradizionalmente impiegato per infusi o applicazioni locali..."></textarea>
+
+                <label style="margin-top:10px;">Note preimpostate Benefici (clicca per aggiungere alle note)</label>
+                <div id="ppBenefitNoteChips" class="chip-bar"></div>
+                <label>Note / applicazioni casi speciali (Benefici)</label>
+                <textarea id="ppBenefitsNotes" placeholder="Scrivi qui note dettagliate, modalità applicative o casi speciali legati ai benefici..."></textarea>
+                <div class="inline-add-row write-only">
+                  <input type="text" id="newBenefitNoteQuick" placeholder="Salva una nuova nota preimpostata per Benefici..." />
+                  <button type="button" class="secondary small" onclick="quickAddPreset('benefit_note', 'newBenefitNoteQuick', 'ppBenefitsNotes')">+ Nota preset</button>
+                </div>
+              </div>
+
+              <!-- RIQUADRO 2: CONTROINDICAZIONI (SEPARATO) -->
+              <div class="split-section-box contra-box">
+                <h3 style="margin:0 0 6px; color:#8f2419;">⚠️ Controindicazioni</h3>
+                <label style="margin-top:4px;">Tag rapidi di sicurezza (clicca per inserire)</label>
+                <div id="ppContraTagChips" class="chip-bar"></div>
+                <div class="inline-add-row write-only">
+                  <input type="text" id="newContraTagQuick" placeholder="Nuovo tag controindicazione (es. Fotosensibilizzante)..." />
+                  <button type="button" class="secondary small" onclick="quickAddPreset('contra_tag', 'newContraTagQuick', 'ppContra')">+ Tag</button>
+                </div>
+                <label>Controindicazioni principali</label>
+                <textarea id="ppContra" placeholder="es. Evitare i semi interni; cautela in gravidanza o allattamento..."></textarea>
+
+                <label style="margin-top:10px;">Note / avvertenze preimpostate Controindicazioni (clicca per aggiungere)</label>
+                <div id="ppContraNoteChips" class="chip-bar"></div>
+                <label>Note / avvertenze casi speciali (Controindicazioni)</label>
+                <textarea id="ppContraNotes" placeholder="Scrivi qui avvertenze particolari, interazioni o casi speciali per questa parte/preparato..."></textarea>
+                <div class="inline-add-row write-only">
+                  <input type="text" id="newContraNoteQuick" placeholder="Salva una nuova nota preimpostata per Controindicazioni..." />
+                  <button type="button" class="secondary small" onclick="quickAddPreset('contra_note', 'newContraNoteQuick', 'ppContraNotes')">+ Nota preset</button>
                 </div>
               </div>
 
@@ -1087,7 +1175,7 @@
         </div>
       </section>
 
-      <!-- TAB 7: PAGINA DEDICATA UTENTE & STRUMENTI -->
+      <!-- TAB 7: PAGINA DEDICATA UTENTE, LISTE PREIMPOSTATE & STRUMENTI -->
       <section id="panel-profilo" class="panel">
         <div class="card">
           <h2>👤 Profilo Operatore & Utilità</h2>
@@ -1119,6 +1207,36 @@
             <button type="button" class="secondary" id="profileAdminJumpBtn" style="display:none;" onclick="switchTab('admin')">🔐 Gestione Operatori</button>
             <button type="button" class="danger" onclick="logout()">🚪 Esci dall'account</button>
           </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 Liste Preimpostate & Personalizzabili</h2>
+          <p class="muted">Gestisci le voci disponibili nei moduli per famiglie botaniche, parti utilizzabili, lavorazioni, attrezzature, benefici e controindicazioni (incluse le note rapide).</p>
+
+          <div class="row">
+            <div>
+              <label>Categoria lista</label>
+              <select id="presetCategorySelect" onchange="renderPresetManager()">
+                <option value="family">1. Famiglie botaniche</option>
+                <option value="part">2. Parti utilizzabili</option>
+                <option value="work_type">3. Tipi di lavorazione</option>
+                <option value="equipment">4. Attrezzature e contenitori</option>
+                <option value="benefit_tag">5a. Benefici / Proprietà — Tag rapidi</option>
+                <option value="benefit_note">5b. Benefici / Proprietà — Note preimpostate</option>
+                <option value="contra_tag">6a. Controindicazioni — Tag rapidi</option>
+                <option value="contra_note">6b. Controindicazioni — Note/Avvertenze preimpostate</option>
+              </select>
+            </div>
+            <div class="write-only">
+              <label>Nuova voce da aggiungere</label>
+              <div class="inline-add-row" style="margin-top:0;">
+                <input type="text" id="presetManagerInput" placeholder="Scrivi nuova voce o nota preimpostata..." />
+                <button type="button" onclick="addPresetFromManager()">+ Aggiungi</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="presetManagerList" style="margin-top:12px;"></div>
         </div>
       </section>
 
@@ -1184,6 +1302,27 @@
 
     const MONTH_NAMES = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
 
+    const FALLBACK_PRESETS = {
+      family: ["Asteraceae", "Lamiaceae", "Rosaceae", "Apiaceae", "Malvaceae", "Fabaceae", "Rutaceae", "Hypericaceae", "Plantaginaceae", "Urticaceae"],
+      part: ["Fiori / Sommità fiorite", "Foglie", "Radici / Rizomi", "Corteccia", "Frutti / Bacche", "Semi", "Gemme", "Pianta intera"],
+      work_type: ["Raccolta", "Pulizia / Mondatura", "Essiccazione", "Macerazione in olio (Oleolito)", "Macerazione idroalcolica (Tintura)", "Decozione / Infuso", "Unguento / Pomata", "Sciroppo / Idrolato", "Confezionamento / Etichettatura"],
+      equipment: ["Cestino in vimini", "Forbici / Cesoie", "Telai di essiccazione", "Essiccatore elettrico", "Barattolo in vetro scuro", "Barattolo in vetro trasparente", "Imbuto", "Colino a maglie fini", "Garze / Filtri in lino", "Mortaio e pestello", "Bilancia di precisione", "Pentolino a bagnomaria", "Contagocce / Pipette"],
+      benefit_tag: ["Lenitivo", "Emolliente", "Cicatrizzante", "Antinfiammatorio", "Digestivo", "Balsamico", "Rilassante", "Depurativo"],
+      benefit_note: [
+        "Ideale per pelli sensibili, arrossate o screpolate.",
+        "Applicare localmente con massaggio leggero fino ad assorbimento.",
+        "Indicato per impacchi lenitivi e uso cosmetico quotidiano.",
+        "Favorisce il benessere digestivo dopo i pasti."
+      ],
+      contra_tag: ["Uso solo esterno", "Gravidanza e allattamento", "Fotosensibilizzante", "Interazioni farmacologiche", "Allergia alle Asteraceae", "Non usare su cute lesa", "Età pediatrica"],
+      contra_note: [
+        "Evitare l'esposizione diretta al sole o lampade UV nelle 12-24 ore successive all'applicazione.",
+        "Sconsigliato in gravidanza, allattamento e nei bambini senza parere medico.",
+        "Effettuare un test su una piccola zona di pelle prima dell'uso esteso.",
+        "Può interferire con terapie farmacologiche in corso: verificare prima dell'assunzione."
+      ]
+    };
+
     let currentSession = null;
     let currentOperator = null;
     let expandedPlants = {};
@@ -1197,6 +1336,7 @@
       harvests: [],
       works: [],
       recipes: [],
+      presets: [],
       operators: []
     };
 
@@ -1213,6 +1353,198 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function getPresetsByCategory(category) {
+      const dbRows = (state.presets || []).filter(p => p.category === category);
+      if (dbRows.length) {
+        return dbRows
+          .slice()
+          .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || String(a.label).localeCompare(String(b.label)))
+          .map(r => r.label);
+      }
+      return FALLBACK_PRESETS[category] || [];
+    }
+
+    function appendValueToField(fieldId, textToAdd, separator = ", ") {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      const current = (el.value || "").trim();
+      if (!current) {
+        el.value = textToAdd;
+      } else {
+        const parts = current.split(separator === "\n" ? /\n+/ : /[,;]+/).map(s => s.trim().toLowerCase());
+        if (separator !== "\n" && parts.includes(textToAdd.trim().toLowerCase())) {
+          el.focus();
+          return;
+        }
+        el.value = current + separator + textToAdd;
+      }
+      el.focus();
+    }
+
+    function setFieldValue(fieldId, val) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      el.value = val;
+      el.focus();
+    }
+
+    async function addPresetItem(category, label, applyToFieldId = "", separator = ", ") {
+      if (!guardWriteAction()) return;
+      const clean = (label || "").trim();
+      if (!clean) {
+        showToast("Inserisci prima una voce");
+        return;
+      }
+      const nextOrder = ((state.presets || []).filter(p => p.category === category).length + 1) * 10;
+      const { data, error } = await sb
+        .from("preset_lists")
+        .upsert({ category, label: clean, sort_order: nextOrder }, { onConflict: "category,label" })
+        .select()
+        .maybeSingle();
+
+      if (error) {
+        showToast("Errore salvataggio lista: " + error.message);
+        return;
+      }
+
+      if (data && !(state.presets || []).some(x => x.id === data.id)) {
+        state.presets.push(data);
+      } else if (!(state.presets || []).some(x => x.category === category && x.label.toLowerCase() === clean.toLowerCase())) {
+        state.presets.push({ id: "local_" + Date.now(), category, label: clean, sort_order: nextOrder });
+      }
+
+      renderPresetControls();
+      renderPresetManager();
+      if (applyToFieldId) {
+        if (category === "family" || category === "part") {
+          setFieldValue(applyToFieldId, clean);
+        } else {
+          appendValueToField(applyToFieldId, clean, separator);
+        }
+      }
+      showToast("Voce aggiunta alla lista");
+    }
+
+    function quickAddPreset(category, inputId, targetFieldId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) {
+        showToast("Scrivi prima una voce da salvare");
+        return;
+      }
+      const sep = (category === "benefit_note" || category === "contra_note") ? "\n" : ", ";
+      addPresetItem(category, val, targetFieldId, sep).then(() => {
+        inp.value = "";
+      });
+    }
+
+    function addPresetFromManager() {
+      const cat = document.getElementById("presetCategorySelect").value;
+      const inp = document.getElementById("presetManagerInput");
+      const val = inp.value.trim();
+      if (!val) {
+        showToast("Inserisci una voce");
+        return;
+      }
+      addPresetItem(cat, val, "", ", ").then(() => {
+        inp.value = "";
+      });
+    }
+
+    async function deletePresetItem(id) {
+      if (!guardWriteAction()) return;
+      if (!currentOperator || currentOperator.role !== "super_admin") {
+        showToast("Solo il Super Admin può eliminare voci dalle liste preimpostate");
+        return;
+      }
+      const { error } = await sb.from("preset_lists").delete().eq("id", id);
+      if (error) {
+        showToast("Errore eliminazione voce: " + error.message);
+        return;
+      }
+      state.presets = (state.presets || []).filter(p => p.id !== id);
+      renderPresetControls();
+      renderPresetManager();
+      showToast("Voce rimossa dalla lista");
+    }
+
+    function renderChipGroup(containerId, category, targetFieldId, isWarn = false, isNote = false) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const items = getPresetsByCategory(category);
+      const sep = isNote ? "\n" : ", ";
+      box.innerHTML = items.map(label => {
+        const shortLabel = isNote && label.length > 52 ? label.slice(0, 50) + "…" : label;
+        const cls = isWarn ? "chip-btn warn-chip" : "chip-btn";
+        return `<button type="button" class="${cls}" title="${escapeHtml(label)}" onclick="appendValueToField('${targetFieldId}', '${escapeHtml(label).replaceAll("'", "&#39;")}', '${sep === "\n" ? "\\n" : ", "}')">+ ${escapeHtml(shortLabel)}</button>`;
+      }).join("");
+    }
+
+    function populateWorkTypeSelects() {
+      const workTypes = getPresetsByCategory("work_type");
+      const fallbackTypes = ["Essiccazione", "Oleolito", "Unguento", "Tisana / Miscela", "Filtraggio / Invasettamento", "Idrolato", "Composta", "Tintura / Macerazione"];
+      const allTypes = [...new Set([...workTypes, ...fallbackTypes])];
+
+      ["hwType", "wType"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = allTypes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (prev && allTypes.includes(prev)) sel.value = prev;
+      });
+
+      const ppWorkSel = document.getElementById("ppWorkType");
+      if (ppWorkSel) {
+        const prevPp = ppWorkSel.value;
+        ppWorkSel.innerHTML = `<option value="">Nessuna predefinita</option>` +
+          allTypes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (prevPp) ppWorkSel.value = prevPp;
+      }
+    }
+
+    function renderPresetControls() {
+      populateWorkTypeSelects();
+      renderChipGroup("pFamilyChips", "family", "pFamily", false, false);
+      renderChipGroup("ppPartChips", "part", "ppName", false, false);
+      renderChipGroup("ppEquipmentChips", "equipment", "ppTools", false, false);
+      renderChipGroup("rWorkTypeChips", "work_type", "rWorkType", false, false);
+      renderChipGroup("rEquipmentChips", "equipment", "rEquipment", false, false);
+      renderChipGroup("ppBenefitTagChips", "benefit_tag", "ppBenefits", false, false);
+      renderChipGroup("ppBenefitNoteChips", "benefit_note", "ppBenefitsNotes", false, true);
+      renderChipGroup("ppContraTagChips", "contra_tag", "ppContra", true, false);
+      renderChipGroup("ppContraNoteChips", "contra_note", "ppContraNotes", true, true);
+    }
+
+    function renderPresetManager() {
+      const box = document.getElementById("presetManagerList");
+      const sel = document.getElementById("presetCategorySelect");
+      if (!box || !sel) return;
+      const cat = sel.value;
+      const dbItems = (state.presets || []).filter(p => p.category === cat);
+      const isSuperAdmin = Boolean(currentOperator && currentOperator.role === "super_admin");
+
+      if (!dbItems.length) {
+        const fallback = getPresetsByCategory(cat);
+        box.innerHTML = `
+          <div class="muted" style="margin-bottom:6px;">Voci predefinite attive (da base):</div>
+          <div class="chip-bar">${fallback.map(x => `<span class="badge">${escapeHtml(x)}</span>`).join("")}</div>
+        `;
+        return;
+      }
+
+      box.innerHTML = dbItems.map(item => `
+        <div class="item-row" style="padding:8px 0;">
+          <div class="compact-header">
+            <span>${escapeHtml(item.label)}</span>
+            ${isSuperAdmin && !String(item.id).startsWith("local_")
+              ? `<button type="button" class="danger small write-only" onclick="deletePresetItem('${item.id}')">Elimina</button>`
+              : `<span class="badge">Salvata</span>`}
+          </div>
+        </div>
+      `).join("");
     }
 
     function toggleMobileMenu() {
@@ -1571,12 +1903,13 @@
     });
 
     async function refreshAllData() {
-      const [plantsRes, productsRes, harvestsRes, worksRes, recipesRes] = await Promise.all([
+      const [plantsRes, productsRes, harvestsRes, worksRes, recipesRes, presetsRes] = await Promise.all([
         sb.from("plants").select("*").order("common_name", { ascending: true }),
         sb.from("plant_products").select("*").order("product_name", { ascending: true }),
         sb.from("harvests").select("*").order("harvest_date", { ascending: false }).order("created_at", { ascending: false }),
         sb.from("works").select("*").order("created_at", { ascending: false }),
-        sb.from("recipes").select("*").order("title", { ascending: true })
+        sb.from("recipes").select("*").order("title", { ascending: true }),
+        sb.from("preset_lists").select("*").order("sort_order", { ascending: true }).order("label", { ascending: true })
       ]);
 
       if (plantsRes.error) showToast("Errore caricamento piante: " + plantsRes.error.message);
@@ -1586,6 +1919,7 @@
       state.harvests = harvestsRes.data || [];
       state.works = worksRes.data || [];
       state.recipes = recipesRes.error ? [] : (recipesRes.data || []);
+      state.presets = presetsRes.error ? [] : (presetsRes.data || []);
 
       if (currentOperator && currentOperator.role === "super_admin") {
         const opsRes = await sb.from("authorized_users").select("*").order("created_at", { ascending: true });
@@ -1726,6 +2060,7 @@
 
     function openRecipeForm(recipeToEdit = null) {
       if (!guardWriteAction()) return;
+      renderPresetControls();
       document.getElementById("recipeFormDrawer").style.display = "block";
       if (recipeToEdit) {
         document.getElementById("recipeFormTitle").textContent = `Modifica Ricetta — ${recipeToEdit.title}`;
@@ -1826,9 +2161,17 @@
         }
       }
 
-      const mappedType = ["Oleolito", "Unguento", "Tisana / Miscela", "Essiccazione", "Filtraggio / Invasettamento", "Idrolato", "Composta", "Tintura / Macerazione"]
-        .find(t => t.toLowerCase() === String(rec.work_type || "").toLowerCase());
-      if (mappedType) document.getElementById("wType").value = mappedType;
+      const wTypeSel = document.getElementById("wType");
+      const matchedOpt = Array.from(wTypeSel.options).find(o => o.value.toLowerCase() === String(rec.work_type || "").toLowerCase());
+      if (matchedOpt) {
+        wTypeSel.value = matchedOpt.value;
+      } else if (rec.work_type) {
+        const opt = document.createElement("option");
+        opt.value = rec.work_type;
+        opt.textContent = rec.work_type;
+        wTypeSel.appendChild(opt);
+        wTypeSel.value = rec.work_type;
+      }
 
       document.getElementById("wDays").value = rec.default_days || 7;
       const ingSummary = ings.map(i => `${getIngredientLabel(i)}${i.qty ? " (" + i.qty + ")" : ""}`).join(", ");
@@ -1885,10 +2228,12 @@
 
     function openPlantForm(plantToEdit = null) {
       if (!guardWriteAction()) return;
+      renderPresetControls();
       document.getElementById("productFormDrawer").style.display = "none";
       document.getElementById("plantFormDrawer").style.display = "block";
       document.getElementById("pPhotoFiles").value = "";
       document.getElementById("pPhotoUrl").value = "";
+      document.getElementById("newFamilyQuick").value = "";
 
       if (plantToEdit) {
         document.getElementById("plantFormTitle").textContent = `Modifica Scheda Pianta — ${plantToEdit.common_name}`;
@@ -1924,9 +2269,14 @@
     function openProductForm(preselectedPlantId = "", productToEdit = null) {
       if (!guardWriteAction()) return;
       populatePlantSelects();
+      renderPresetControls();
       document.getElementById("plantFormDrawer").style.display = "none";
       document.getElementById("productFormDrawer").style.display = "block";
       document.getElementById("ppPhotoFiles").value = "";
+      ["newPartQuick", "newEquipQuick", "newBenefitTagQuick", "newBenefitNoteQuick", "newContraTagQuick", "newContraNoteQuick"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
 
       if (productToEdit) {
         document.getElementById("productFormTitle").textContent = `Modifica Sotto-scheda — ${productToEdit.product_name}`;
@@ -1941,7 +2291,9 @@
         document.getElementById("ppWorkType").value = productToEdit.default_work_type || "";
         document.getElementById("ppWorkDays").value = productToEdit.default_work_days || "";
         document.getElementById("ppBenefits").value = productToEdit.benefits || "";
+        document.getElementById("ppBenefitsNotes").value = productToEdit.benefits_notes || "";
         document.getElementById("ppContra").value = productToEdit.contraindications || "";
+        document.getElementById("ppContraNotes").value = productToEdit.contraindications_notes || "";
         document.getElementById("ppRecipes").value = productToEdit.recipes || "";
         draftProductPhotos = parsePhotoList(productToEdit.photos_json, "");
       } else {
@@ -1957,7 +2309,9 @@
         document.getElementById("ppWorkType").value = "";
         document.getElementById("ppWorkDays").value = "";
         document.getElementById("ppBenefits").value = "";
+        document.getElementById("ppBenefitsNotes").value = "";
         document.getElementById("ppContra").value = "";
+        document.getElementById("ppContraNotes").value = "";
         document.getElementById("ppRecipes").value = "";
         draftProductPhotos = [];
       }
@@ -2066,7 +2420,8 @@
         <span class="muted">Periodo ideale:</span> <strong>${monthsTxt}</strong> | <span class="muted">Uso tipico:</span> ${escapeHtml(prod.default_usage || "—")}<br/>
         <span class="muted">Attrezzi consigliati:</span> <strong>${escapeHtml(prod.tools || "Nessuno indicato")}</strong><br/>
         <span class="muted">Consigli campo:</span> ${escapeHtml(prod.tips || "—")}<br/>
-        ${prod.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(prod.contraindications)}</div>` : ""}
+        ${(prod.benefits || prod.benefits_notes) ? `<div style="margin-top:6px;"><strong>Benefici:</strong> ${escapeHtml(prod.benefits || "")}${prod.benefits_notes ? `<div class="muted"><em>Note casi speciali benefici:</em> ${escapeHtml(prod.benefits_notes)}</div>` : ""}</div>` : ""}
+        ${(prod.contraindications || prod.contraindications_notes) ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(prod.contraindications || "")}${prod.contraindications_notes ? `<div class="muted" style="margin-top:4px;"><em>Note / avvertenze speciali:</em> ${escapeHtml(prod.contraindications_notes)}</div>` : ""}</div>` : ""}
         ${plant.general_notes ? `<div class="muted" style="margin-top:4px;"><em>Nota specie:</em> ${escapeHtml(plant.general_notes)}</div>` : ""}
       `;
     }
@@ -2202,7 +2557,9 @@
           default_work_type: document.getElementById("ppWorkType").value || null,
           default_work_days: workDaysRaw ? parseInt(workDaysRaw, 10) : null,
           benefits: document.getElementById("ppBenefits").value.trim() || null,
+          benefits_notes: document.getElementById("ppBenefitsNotes").value.trim() || null,
           contraindications: document.getElementById("ppContra").value.trim() || null,
+          contraindications_notes: document.getElementById("ppContraNotes").value.trim() || null,
           recipes: document.getElementById("ppRecipes").value.trim() || null,
           photos_json: photos.length ? JSON.stringify(photos) : null,
           updated_by: currentOperator.display_name
@@ -2256,57 +2613,65 @@
       const subProducts = [
         {
           plant_id: plant.id,
-          product_name: "Fiori (corimbi)",
+          product_name: "Fiori / Sommità fiorite",
           months: [4, 5],
           default_usage: "Tisana / Essiccazione",
-          tools: "Forbicine, guanti sottili per le spine, cestino areato",
+          tools: "Forbici / Cesoie, Cestino in vimini",
           tips: "Raccogliere i corimbi appena sbocciati in giornate asciutte dopo la rugiada.",
           default_work_type: "Essiccazione",
           default_work_days: 6,
-          benefits: "Tradizionalmente usati per infusi distensivi.",
-          contraindications: "Cautela in gravidanza o in concomitanza con farmaci per pressione/cuore.",
+          benefits: "Rilassante, Lenitivo",
+          benefits_notes: "Tradizionalmente usati per infusi distensivi serali.",
+          contraindications: "Gravidanza e allattamento, Interazioni farmacologiche",
+          contraindications_notes: "Cautela in gravidanza o in concomitanza con farmaci per pressione/cuore.",
           recipes: "Essiccare all'ombra in strato sottile per 5-7 giorni; conservare al buio in barattolo.",
           updated_by: currentOperator.display_name
         },
         {
           plant_id: plant.id,
-          product_name: "Foglie giovani",
+          product_name: "Foglie",
           months: [3, 4, 5],
           default_usage: "Tisana / Essiccazione",
-          tools: "Guanti, forbici, sacchetto in cotone",
+          tools: "Forbici / Cesoie, Cestino in vimini",
           tips: "Preferire le foglie tenere primaverili prive di macchie o parassiti.",
           default_work_type: "Essiccazione",
           default_work_days: 7,
-          benefits: "Spesso associate ai fiori nelle miscele per infusione.",
-          contraindications: "Stesse avvertenze dei fiori; evitare foglie ingiallite o danneggiate.",
+          benefits: "Rilassante",
+          benefits_notes: "Spesso associate ai fiori nelle miscele per infusione.",
+          contraindications: "Gravidanza e allattamento, Interazioni farmacologiche",
+          contraindications_notes: "Stesse avvertenze dei fiori; evitare foglie ingiallite o danneggiate.",
           recipes: "Essiccazione in luogo ventilato e asciutto per circa una settimana.",
           updated_by: currentOperator.display_name
         },
         {
           plant_id: plant.id,
-          product_name: "Bacche mature",
+          product_name: "Frutti / Bacche",
           months: [9, 10, 11],
           default_usage: "Composta / Essiccazione",
-          tools: "Guanti anti-spine, forbici, contenitore rigido",
+          tools: "Forbici / Cesoie, Colino a maglie fini, Barattolo in vetro trasparente",
           tips: "Raccogliere bacche sode e rosso intenso; non schiacciarle nel trasporto.",
-          default_work_type: "Composta",
+          default_work_type: "Sciroppo / Idrolato",
           default_work_days: 1,
-          benefits: "Ricche di polpa utilizzabile per composte autunnali e decotti.",
-          contraindications: "Scartare i semi interni (non masticare o ingerire i noccioli).",
+          benefits: "Digestivo",
+          benefits_notes: "Polpa utilizzabile per composte autunnali e preparazioni passate al setaccio.",
+          contraindications: "Uso solo esterno",
+          contraindications_notes: "Scartare i semi interni (non masticare o ingerire i noccioli).",
           recipes: "Cuocere le bacche con poca acqua e passare al setaccio fine per separare i semi prima di addensare.",
           updated_by: currentOperator.display_name
         },
         {
           plant_id: plant.id,
-          product_name: "Corteccia (rami giovani)",
+          product_name: "Corteccia",
           months: [2, 3, 10, 11],
           default_usage: "Decotto / Tintura",
-          tools: "Coltellino affilato pulito, guanti, sacchetto traspirante",
+          tools: "Bilancia di precisione, Barattolo in vetro scuro",
           tips: "Prelevare solo da rami potati o secondari senza mai scortecciare il fusto principale per non danneggiare la pianta.",
           default_work_type: "Essiccazione",
           default_work_days: 12,
-          benefits: "Uso tradizionale erboristico specifico.",
-          contraindications: "Uso riservato a preparazioni consapevoli; verificare sempre eventuali interazioni.",
+          benefits: "Digestivo",
+          benefits_notes: "Uso tradizionale erboristico specifico.",
+          contraindications: "Interazioni farmacologiche",
+          contraindications_notes: "Uso riservato a preparazioni consapevoli; verificare sempre eventuali interazioni.",
           recipes: "Tagliare a pezzetti ed essiccare completamente per 10-14 giorni prima di invasettare.",
           updated_by: currentOperator.display_name
         }
@@ -2405,9 +2770,17 @@
       if (w.product_id && state.products.some(pr => pr.id === w.product_id)) {
         document.getElementById("wProductId").value = w.product_id;
       }
-      const mappedType = ["Oleolito", "Unguento", "Tisana / Miscela", "Essiccazione", "Filtraggio / Invasettamento", "Idrolato", "Composta", "Tintura / Macerazione"]
-        .find(t => t.toLowerCase() === String(w.work_type || "").toLowerCase());
-      if (mappedType) document.getElementById("wType").value = mappedType;
+      const wTypeSel = document.getElementById("wType");
+      const matchedOpt = Array.from(wTypeSel.options).find(o => o.value.toLowerCase() === String(w.work_type || "").toLowerCase());
+      if (matchedOpt) {
+        wTypeSel.value = matchedOpt.value;
+      } else if (w.work_type) {
+        const opt = document.createElement("option");
+        opt.value = w.work_type;
+        opt.textContent = w.work_type;
+        wTypeSel.appendChild(opt);
+        wTypeSel.value = w.work_type;
+      }
 
       document.getElementById("wStart").value = w.start_date || new Date().toISOString().slice(0, 10);
       document.getElementById("wDays").value = w.days || 7;
@@ -2440,11 +2813,12 @@
         document.getElementById("wProductId").value = parent.product_id;
       }
 
-      if (String(parent.work_type).toLowerCase().includes("oleolito") || String(parent.work_type).toLowerCase().includes("macer")) {
-        document.getElementById("wType").value = "Filtraggio / Invasettamento";
-      } else {
-        document.getElementById("wType").value = "Unguento";
-      }
+      const wTypeSel = document.getElementById("wType");
+      const targetStep = (String(parent.work_type).toLowerCase().includes("oleolito") || String(parent.work_type).toLowerCase().includes("macer"))
+        ? "Filtraggio / Invasettamento"
+        : "Unguento / Pomata";
+      const found = Array.from(wTypeSel.options).find(o => o.value.toLowerCase().includes(targetStep.toLowerCase().split(" ")[0]));
+      if (found) wTypeSel.value = found.value;
 
       document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
       document.getElementById("wDays").value = 3;
@@ -2700,6 +3074,8 @@
             : "Il Super Admin ha abilitato l'impostazione di una nuova password per il tuo account.";
         }
       }
+
+      renderPresetManager();
     }
 
     function renderRadar() {
@@ -2849,7 +3225,7 @@
         const subProds = getProductsForPlant(p.id);
         const subText = subProds.map(sp => {
           const mNames = (sp.months || []).map(m => MONTH_NAMES[m - 1]).join(" ");
-          return `${sp.product_name || ""} ${sp.default_usage || ""} ${sp.tools || ""} ${mNames}`;
+          return `${sp.product_name || ""} ${sp.default_usage || ""} ${sp.tools || ""} ${sp.benefits || ""} ${sp.benefits_notes || ""} ${sp.contraindications || ""} ${sp.contraindications_notes || ""} ${mNames}`;
         }).join(" ");
         const hay = `${p.common_name || ""} ${p.scientific_name || ""} ${p.family || ""} ${p.description || ""} ${subText}`.toLowerCase();
         return hay.includes(q);
@@ -2893,9 +3269,19 @@
                       </div>
                       <div class="muted"><strong>Attrezzi:</strong> ${escapeHtml(sp.tools || "—")}</div>
                       ${sp.tips ? `<div class="muted"><strong>Consigli:</strong> ${escapeHtml(sp.tips)}</div>` : ""}
-                      ${sp.benefits ? `<div class="muted"><strong>Benefici:</strong> ${escapeHtml(sp.benefits)}</div>` : ""}
-                      ${sp.contraindications ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(sp.contraindications)}</div>` : ""}
-                      ${sp.recipes ? `<div class="muted"><strong>Ricette/Lavorazione:</strong> ${escapeHtml(sp.recipes)}</div>` : ""}
+                      ${(sp.benefits || sp.benefits_notes) ? `
+                        <div class="split-section-box benefits-box" style="margin-top:8px; padding:9px 11px;">
+                          <strong>Benefici / Proprietà:</strong> ${escapeHtml(sp.benefits || "—")}
+                          ${sp.benefits_notes ? `<div class="muted" style="margin-top:4px;"><strong>Note casi speciali benefici:</strong> ${escapeHtml(sp.benefits_notes)}</div>` : ""}
+                        </div>
+                      ` : ""}
+                      ${(sp.contraindications || sp.contraindications_notes) ? `
+                        <div class="split-section-box contra-box" style="margin-top:8px; padding:9px 11px;">
+                          <strong>Controindicazioni:</strong> ${escapeHtml(sp.contraindications || "—")}
+                          ${sp.contraindications_notes ? `<div class="muted" style="margin-top:4px;"><strong>Note / avvertenze speciali:</strong> ${escapeHtml(sp.contraindications_notes)}</div>` : ""}
+                        </div>
+                      ` : ""}
+                      ${sp.recipes ? `<div class="muted" style="margin-top:6px;"><strong>Ricette/Lavorazione:</strong> ${escapeHtml(sp.recipes)}</div>` : ""}
                       ${spThumbs}
                     </div>
                   `;
@@ -2912,6 +3298,7 @@
               <div>
                 <strong style="font-size:1.03rem;">${escapeHtml(p.common_name)}</strong>
                 ${p.scientific_name ? `<em>(${escapeHtml(p.scientific_name)})</em>` : ""}
+                ${p.family ? `<span class="badge">${escapeHtml(p.family)}</span>` : ""}
                 <span class="badge">${subProds.length} ${subProds.length === 1 ? "sotto-scheda" : "sotto-schede"}</span>
                 <span class="badge">${monthsSummary}</span>
                 ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
@@ -3019,6 +3406,7 @@
     }
 
     function renderAll() {
+      renderPresetControls();
       populatePlantSelects();
       renderHome();
       renderRadar();
@@ -3026,6 +3414,7 @@
       renderRecipes();
       renderPlants();
       renderHistoryAndEstimates();
+      renderPresetManager();
       if (currentOperator && currentOperator.role === "super_admin") {
         renderOperators();
       }
@@ -3033,6 +3422,7 @@
 
     document.getElementById("hDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("wStart").value = new Date().toISOString().slice(0, 10);
+    renderPresetControls();
     checkSession();
   </script>
 </body>
