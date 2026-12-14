@@ -3371,16 +3371,65 @@
       }).join("");
     }
 
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `diario-raccolta-cloud-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup JSON scaricato");
-    }
+async function exportBackupJSON() {
+  showToast("Preparazione backup completo...");
+  try {
+    const [plantsRes, productsRes, harvestsRes, worksRes, recipesRes, presetsRes, usersRes] = await Promise.all([
+      sb.from("plants").select("*").order("common_name", { ascending: true }),
+      sb.from("plant_products").select("*").order("product_name", { ascending: true }),
+      sb.from("harvests").select("*").order("harvest_date", { ascending: false }),
+      sb.from("works").select("*").order("created_at", { ascending: false }),
+      sb.from("recipes").select("*").order("title", { ascending: true }),
+      sb.from("preset_lists").select("*").order("sort_order", { ascending: true }),
+      sb.from("authorized_users").select("*").order("created_at", { ascending: true })
+    ]);
+
+    const backupPayload = {
+      app: "Diario Raccolta Vegetali v0.9.1",
+      exported_at: new Date().toISOString(),
+      exported_by: currentOperator ? currentOperator.email : null,
+      counts: {
+        plants: (plantsRes.data || []).length,
+        plant_products: (productsRes.data || []).length,
+        harvests: (harvestsRes.data || []).length,
+        works: (worksRes.data || []).length,
+        recipes: (recipesRes.data || []).length,
+        preset_lists: (presetsRes.data || []).length,
+        authorized_users: (usersRes.data || []).length
+      },
+      errors: {
+        plants: plantsRes.error ? plantsRes.error.message : null,
+        plant_products: productsRes.error ? productsRes.error.message : null,
+        harvests: harvestsRes.error ? harvestsRes.error.message : null,
+        works: worksRes.error ? worksRes.error.message : null,
+        recipes: recipesRes.error ? recipesRes.error.message : null,
+        preset_lists: presetsRes.error ? presetsRes.error.message : null,
+        authorized_users: usersRes.error ? usersRes.error.message : null
+      },
+      tables: {
+        plants: plantsRes.data || [],
+        plant_products: productsRes.data || [],
+        harvests: harvestsRes.data || [],
+        works: worksRes.data || [],
+        recipes: recipesRes.data || [],
+        preset_lists: presetsRes.data || [],
+        authorized_users: usersRes.data || []
+      }
+    };
+
+    const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 16);
+    a.href = url;
+    a.download = `diario-raccolta-backup-completo-${stamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Backup completo scaricato!");
+  } catch (err) {
+    showToast("Errore durante il backup: " + (err.message || err));
+  }
+}
 
     function renderAll() {
       renderPresetControls();
