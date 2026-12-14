@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diario Raccolta Vegetali — Beta v0.9</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <title>Diario Raccolta Vegetali v0.9.1</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f3f6f2;
+      --bg: #f4f7f4;
       --card: #ffffff;
-      --ink: #1d2a21;
-      --muted: #5a695e;
+      --ink: #1b2a1e;
+      --muted: #556658;
       --primary: #2d6a4f;
       --primary-dark: #1b4332;
-      --accent: #d88c28;
-      --danger: #b5382a;
-      --danger-bg: #fdecea;
-      --warn-bg: #fff6e5;
-      --warn-border: #e0a94d;
-      --ok-bg: #e7f5ee;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --border: #d8e2d8;
       --sub-bg: #f8fbf8;
-      --border: #dce4dc;
+      --ok-bg: #edf7f1;
+      --warn-bg: #fef6e6;
+      --warn-border: #f3d08a;
+      --danger-bg: #fdf2f2;
       --radius: 12px;
-      --shadow: 0 2px 10px rgba(20, 40, 25, 0.06);
+      --shadow: 0 2px 10px rgba(27, 42, 30, 0.06);
     }
 
     * { box-sizing: border-box; }
@@ -33,22 +33,25 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
-      padding-bottom: 48px;
     }
 
     .topbar {
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
       padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
 
     .topbar-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand {
@@ -60,92 +63,80 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.08rem;
-      line-height: 1.2;
-    }
-
-    .brand small {
-      display: block;
-      color: #c8e6d5;
-      font-size: 0.78rem;
-    }
-
-    .hamburger-btn {
-      display: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hamburger-btn:hover { background: rgba(255, 255, 255, 0.22); }
-
-    .nav-wrap {
-      max-width: 1080px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-    }
-
-    nav.main-nav {
+      font-size: 1.12rem;
       display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      padding: 8px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .brand small {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.88;
     }
 
-    .tab-btn.active {
+    .hamburger-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .hamburger-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .nav-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 62px;
+      z-index: 25;
+    }
+
+    .main-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #f0f5f0;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
     }
 
-    @media (max-width: 780px) {
-      .hamburger-btn { display: inline-flex; }
-
-      nav.main-nav {
+    @media (max-width: 760px) {
+      .main-nav {
         display: none;
         flex-direction: column;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 10px;
-        box-shadow: var(--shadow);
+        padding: 10px 14px;
       }
-
-      nav.main-nav.open { display: flex; }
-
-      .tab-btn {
-        width: 100%;
-        border-radius: 8px;
-        justify-content: flex-start;
-        padding: 11px 14px;
-        font-size: 0.94rem;
-      }
+      .main-nav.open { display: flex; }
+      .tab-btn { text-align: left; width: 100%; }
     }
 
     main {
-      max-width: 1080px;
-      margin: 14px auto;
-      padding: 0 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
     }
 
     .panel { display: none; }
@@ -159,67 +150,39 @@
 
     .home-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
-      margin-bottom: 16px;
     }
 
     .home-tile {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      cursor: pointer;
+      padding: 15px;
       text-align: left;
-      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: transform 0.12s, border-color 0.12s;
+      color: var(--ink);
     }
 
     .home-tile:hover {
-      background: #fbfdfb;
       border-color: var(--primary);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .tile-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
+      gap: 8px;
     }
 
-    .tile-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: var(--ok-bg);
-      color: var(--primary-dark);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-    }
-
-    .tile-icon.warn {
-      background: var(--warn-bg);
-      color: #8a5300;
-    }
-
-    .tile-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    .tile-desc {
-      font-size: 0.83rem;
-      color: var(--muted);
-      font-weight: 400;
-    }
+    .tile-icon { font-size: 1.4rem; }
+    .tile-title { font-weight: 700; font-size: 0.98rem; color: var(--primary-dark); }
+    .tile-desc { font-size: 0.83rem; color: var(--muted); }
 
     .card {
       background: var(--card);
@@ -549,7 +512,7 @@
       <div class="brand" onclick="switchTab('home')">
         <span style="font-size:1.45rem;">🌿</span>
         <div>
-          <h1>Diario Raccolta Vegetali <span class="badge">v0.9</span></h1>
+          <h1>Diario Raccolta Vegetali <span class="badge">v0.9.1</span></h1>
           <small>Quaderno di campo, schede botaniche, ricette e lavorazioni</small>
         </div>
       </div>
@@ -1107,7 +1070,7 @@
               <!-- RIQUADRO 1: BENEFICI / PROPRIETÀ (SEPARATO) -->
               <div class="split-section-box benefits-box">
                 <h3 style="margin:0 0 6px; color:#1b4332;">🌿 Benefici / Proprietà</h3>
-                <label style="margin-top:4px;">Tag rapidi (clicca per inserire)</label>
+                <label style="margin-top:4px;">Tag rapidi (clicca per inserire senza duplicati)</label>
                 <div id="ppBenefitTagChips" class="chip-bar"></div>
                 <div class="inline-add-row write-only">
                   <input type="text" id="newBenefitTagQuick" placeholder="Nuovo tag beneficio (es. Cicatrizzante)..." />
@@ -1116,7 +1079,7 @@
                 <label>Sintesi benefici / proprietà</label>
                 <textarea id="ppBenefits" placeholder="es. Lenitivo, emolliente; tradizionalmente impiegato per infusi o applicazioni locali..."></textarea>
 
-                <label style="margin-top:10px;">Note preimpostate Benefici (clicca per aggiungere alle note)</label>
+                <label style="margin-top:10px;">Note preimpostate Benefici (clicca per aggiungere più note)</label>
                 <div id="ppBenefitNoteChips" class="chip-bar"></div>
                 <label>Note / applicazioni casi speciali (Benefici)</label>
                 <textarea id="ppBenefitsNotes" placeholder="Scrivi qui note dettagliate, modalità applicative o casi speciali legati ai benefici..."></textarea>
@@ -1129,7 +1092,7 @@
               <!-- RIQUADRO 2: CONTROINDICAZIONI (SEPARATO) -->
               <div class="split-section-box contra-box">
                 <h3 style="margin:0 0 6px; color:#8f2419;">⚠️ Controindicazioni</h3>
-                <label style="margin-top:4px;">Tag rapidi di sicurezza (clicca per inserire)</label>
+                <label style="margin-top:4px;">Tag rapidi di sicurezza (clicca per inserire senza duplicati)</label>
                 <div id="ppContraTagChips" class="chip-bar"></div>
                 <div class="inline-add-row write-only">
                   <input type="text" id="newContraTagQuick" placeholder="Nuovo tag controindicazione (es. Fotosensibilizzante)..." />
@@ -1138,7 +1101,7 @@
                 <label>Controindicazioni principali</label>
                 <textarea id="ppContra" placeholder="es. Evitare i semi interni; cautela in gravidanza o allattamento..."></textarea>
 
-                <label style="margin-top:10px;">Note / avvertenze preimpostate Controindicazioni (clicca per aggiungere)</label>
+                <label style="margin-top:10px;">Note / avvertenze preimpostate Controindicazioni (clicca per aggiungere più note)</label>
                 <div id="ppContraNoteChips" class="chip-bar"></div>
                 <label>Note / avvertenze casi speciali (Controindicazioni)</label>
                 <textarea id="ppContraNotes" placeholder="Scrivi qui avvertenze particolari, interazioni o casi speciali per questa parte/preparato..."></textarea>
@@ -1369,16 +1332,24 @@
     function appendValueToField(fieldId, textToAdd, separator = ", ") {
       const el = document.getElementById(fieldId);
       if (!el) return;
+      const cleanAdd = String(textToAdd || "").trim();
+      if (!cleanAdd) return;
+
       const current = (el.value || "").trim();
       if (!current) {
-        el.value = textToAdd;
+        el.value = cleanAdd;
       } else {
-        const parts = current.split(separator === "\n" ? /\n+/ : /[,;]+/).map(s => s.trim().toLowerCase());
-        if (separator !== "\n" && parts.includes(textToAdd.trim().toLowerCase())) {
+        const existingTokens = current
+          .split(/[,;
+]+/)
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean);
+        if (existingTokens.includes(cleanAdd.toLowerCase())) {
+          showToast("Voce già presente");
           el.focus();
           return;
         }
-        el.value = current + separator + textToAdd;
+        el.value = current + separator + cleanAdd;
       }
       el.focus();
     }
@@ -1435,7 +1406,8 @@
         showToast("Scrivi prima una voce da salvare");
         return;
       }
-      const sep = (category === "benefit_note" || category === "contra_note") ? "\n" : ", ";
+      const sep = (category === "benefit_note" || category === "contra_note") ? "
+" : ", ";
       addPresetItem(category, val, targetFieldId, sep).then(() => {
         inp.value = "";
       });
@@ -1475,12 +1447,19 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       const items = getPresetsByCategory(category);
-      const sep = isNote ? "\n" : ", ";
-      box.innerHTML = items.map(label => {
+      const sep = isNote ? "
+" : ", ";
+      box.innerHTML = "";
+      items.forEach(label => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isWarn ? "chip-btn warn-chip" : "chip-btn";
+        btn.title = label;
         const shortLabel = isNote && label.length > 52 ? label.slice(0, 50) + "…" : label;
-        const cls = isWarn ? "chip-btn warn-chip" : "chip-btn";
-        return `<button type="button" class="${cls}" title="${escapeHtml(label)}" onclick="appendValueToField('${targetFieldId}', '${escapeHtml(label).replaceAll("'", "&#39;")}', '${sep === "\n" ? "\\n" : ", "}')">+ ${escapeHtml(shortLabel)}</button>`;
-      }).join("");
+        btn.textContent = `+ ${shortLabel}`;
+        btn.addEventListener("click", () => appendValueToField(targetFieldId, label, sep));
+        box.appendChild(btn);
+      });
     }
 
     function populateWorkTypeSelects() {
@@ -1573,7 +1552,8 @@
             list.push(trimmed);
           }
         } else {
-          trimmed.split(/[\n,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
+          trimmed.split(/[
+,]+/).forEach(u => { if (u.trim()) list.push(u.trim()); });
         }
       }
       if (fallbackSingleUrl && typeof fallbackSingleUrl === "string" && fallbackSingleUrl.trim()) {
