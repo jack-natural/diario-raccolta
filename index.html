@@ -954,7 +954,7 @@
             <button type="button" class="secondary small" onclick="toggleAllPlantsExpand()">Espandi / Chiudi tutte</button>
           </div>
 
-          <div id="plantFormDrawer" class="drawer-box" style="display:none;">
+<div id="plantFormDrawer" class="drawer-box" style="display:none;">
             <div class="compact-header">
               <h3 id="plantFormTitle">Nuova Scheda Madre Pianta</h3>
               <button type="button" class="secondary small" onclick="closeDrawers()">Chiudi</button>
@@ -978,6 +978,19 @@
                     <input type="text" id="newFamilyQuick" placeholder="Nuova famiglia botanica..." />
                     <button type="button" class="secondary small" onclick="quickAddPreset('family', 'newFamilyQuick', 'pFamily')">+ Salva</button>
                   </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label>Fascia altimetrica indicativa</label>
+                  <input type="text" id="pAltitudeBand" list="altitudeBandOptions" placeholder="es. 0 – 1.200 m (planiziale – montana inf.)" />
+                  <datalist id="altitudeBandOptions">
+                    <option value="0 – 400 m (planiziale / pedecollinare)"></option>
+                    <option value="400 – 900 m (collinare / submontana)"></option>
+                    <option value="900 – 1.500 m (montana)"></option>
+                    <option value="> 1.500 m (altimontana / subalpina)"></option>
+                  </datalist>
                 </div>
               </div>
 
@@ -2221,6 +2234,7 @@
         document.getElementById("pFamily").value = plantToEdit.family || "";
         document.getElementById("pDesc").value = plantToEdit.description || "";
         document.getElementById("pGeneralNotes").value = plantToEdit.general_notes || "";
+		document.getElementById("pAltitudeBand").value = plantToEdit.altitude_band || "";
         draftPlantPhotos = parsePhotoList(plantToEdit.photos_json, plantToEdit.photo_url);
       } else {
         document.getElementById("plantFormTitle").textContent = "Nuova Scheda Madre Pianta";
@@ -2231,6 +2245,7 @@
         document.getElementById("pFamily").value = "";
         document.getElementById("pDesc").value = "";
         document.getElementById("pGeneralNotes").value = "";
+		document.getElementById("pAltitudeBand").value = "";
         draftPlantPhotos = [];
       }
 
@@ -2392,11 +2407,12 @@
         document.getElementById("hwDays").value = prod.default_work_days;
       }
 
-      box.innerHTML = `
+box.innerHTML = `
         <strong>Dati ereditati da ${escapeHtml(plant.common_name)} -> ${escapeHtml(prod.product_name)}:</strong><br/>
         <span class="muted">Periodo ideale:</span> <strong>${monthsTxt}</strong> | <span class="muted">Uso tipico:</span> ${escapeHtml(prod.default_usage || "—")}<br/>
         <span class="muted">Attrezzi consigliati:</span> <strong>${escapeHtml(prod.tools || "Nessuno indicato")}</strong><br/>
         <span class="muted">Consigli campo:</span> ${escapeHtml(prod.tips || "—")}<br/>
+        ${plant.altitude_band ? `<div style="margin-top:4px;"><span class="muted">Fascia altimetrica indicativa:</span> <strong>${escapeHtml(plant.altitude_band)}</strong></div>` : ""}
         ${(prod.benefits || prod.benefits_notes) ? `<div style="margin-top:6px;"><strong>Benefici:</strong> ${escapeHtml(prod.benefits || "")}${prod.benefits_notes ? `<div class="muted"><em>Note casi speciali benefici:</em> ${escapeHtml(prod.benefits_notes)}</div>` : ""}</div>` : ""}
         ${(prod.contraindications || prod.contraindications_notes) ? `<div class="notice"><strong>Controindicazioni:</strong> ${escapeHtml(prod.contraindications || "")}${prod.contraindications_notes ? `<div class="muted" style="margin-top:4px;"><em>Note / avvertenze speciali:</em> ${escapeHtml(prod.contraindications_notes)}</div>` : ""}</div>` : ""}
         ${plant.general_notes ? `<div class="muted" style="margin-top:4px;"><em>Nota specie:</em> ${escapeHtml(plant.general_notes)}</div>` : ""}
@@ -2454,7 +2470,7 @@
       );
     }
 
-    async function savePlantForm(e) {
+async function savePlantForm(e) {
       e.preventDefault();
       const btn = document.getElementById("savePlantBtn");
       btn.disabled = true;
@@ -2468,6 +2484,7 @@
           common_name: document.getElementById("pCommon").value.trim(),
           scientific_name: document.getElementById("pScientific").value.trim() || null,
           family: document.getElementById("pFamily").value.trim() || null,
+          altitude_band: document.getElementById("pAltitudeBand").value.trim() || null,
           photo_url: photos[0] || null,
           photos_json: photos.length ? JSON.stringify(photos) : null,
           description: document.getElementById("pDesc").value.trim() || null,
@@ -3197,14 +3214,14 @@
         return;
       }
 
-      const filteredPlants = state.plants.filter(p => {
+const filteredPlants = state.plants.filter(p => {
         if (!q) return true;
         const subProds = getProductsForPlant(p.id);
         const subText = subProds.map(sp => {
           const mNames = (sp.months || []).map(m => MONTH_NAMES[m - 1]).join(" ");
           return `${sp.product_name || ""} ${sp.default_usage || ""} ${sp.tools || ""} ${sp.benefits || ""} ${sp.benefits_notes || ""} ${sp.contraindications || ""} ${sp.contraindications_notes || ""} ${mNames}`;
         }).join(" ");
-        const hay = `${p.common_name || ""} ${p.scientific_name || ""} ${p.family || ""} ${p.description || ""} ${subText}`.toLowerCase();
+        const hay = `${p.common_name || ""} ${p.scientific_name || ""} ${p.family || ""} ${p.altitude_band || ""} ${p.description || ""} ${subText}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -3213,7 +3230,7 @@
         return;
       }
 
-      el.innerHTML = filteredPlants.map(p => {
+el.innerHTML = filteredPlants.map(p => {
         const subProds = getProductsForPlant(p.id);
         const historyCount = state.harvests.filter(h => h.plant_id === p.id).length;
         const plantPhotos = parsePhotoList(p.photos_json, p.photo_url);
@@ -3228,6 +3245,7 @@
         const detailsHtml = isOpen ? `
           <div style="margin-top:10px;">
             ${p.description ? `<div style="margin-bottom:6px;">${escapeHtml(p.description)}</div>` : ""}
+            ${p.altitude_band ? `<div class="muted"><strong>Fascia altimetrica indicativa:</strong> ${escapeHtml(p.altitude_band)}</div>` : ""}
             ${p.general_notes ? `<div class="muted"><em>Nota specie:</em> ${escapeHtml(p.general_notes)}</div>` : ""}
             ${plantThumbsHtml}
             ${subProds.length ? `
@@ -3276,6 +3294,7 @@
                 <strong style="font-size:1.03rem;">${escapeHtml(p.common_name)}</strong>
                 ${p.scientific_name ? `<em>(${escapeHtml(p.scientific_name)})</em>` : ""}
                 ${p.family ? `<span class="badge">${escapeHtml(p.family)}</span>` : ""}
+                ${p.altitude_band ? `<span class="badge">${escapeHtml(p.altitude_band)}</span>` : ""}
                 <span class="badge">${subProds.length} ${subProds.length === 1 ? "sotto-scheda" : "sotto-schede"}</span>
                 <span class="badge">${monthsSummary}</span>
                 ${plantPhotos.length ? `<span class="muted">• ${plantPhotos.length} foto</span>` : ""}
